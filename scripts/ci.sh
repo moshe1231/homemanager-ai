@@ -114,12 +114,18 @@ for V in "${PYS[@]}"; do
   VP="$VENV/bin"
 
   step "5. [$TAG] lint, types, tests"
-  LINT=(src tests spikes scripts/export_fixtures.py scripts/export_schemas.py scripts/contract_vectors.py)
+  WHEELS="${PREVIEW_TEST_WHEELHOUSE:-$ART/wheels-$TAG}"
+  if [[ -z "${PREVIEW_TEST_WHEELHOUSE:-}" ]]; then
+    mkdir -p "$WHEELS"
+    "$VP/python" -IB scripts/install_preview.py requirements > "$ART/preview-pins-$TAG.txt"
+    "$VP/python" -m pip download --only-binary=:all: --require-hashes -r "$ART/preview-pins-$TAG.txt" -d "$WHEELS"
+  fi
+  LINT=(src tests spikes scripts/install_preview.py scripts/export_fixtures.py scripts/export_schemas.py scripts/contract_vectors.py)
   "$VP/ruff" check "${LINT[@]}" || fail "[$TAG] ruff check"
   "$VP/ruff" format --check "${LINT[@]}" || fail "[$TAG] ruff format"
   "$VP/mypy" || fail "[$TAG] mypy --strict"
   rm -f "$ART/.coverage-$TAG"
-  COVERAGE_FILE="$ART/.coverage-$TAG" "$VP/python" -m pytest -q -p no:cacheprovider -m "not hermes" \
+  PREVIEW_TEST_WHEELHOUSE="$WHEELS" COVERAGE_FILE="$ART/.coverage-$TAG" "$VP/python" -m pytest -q -p no:cacheprovider -m "not hermes" \
     --cov=hermes_homemanager --cov-branch --cov-report= --junitxml="$ART/pytest-$TAG.xml" || fail "[$TAG] pytest"
   COVERAGE_FILE="$ART/.coverage-$TAG" "$VP/coverage" report --include='*/hermes_homemanager/policy/*' \
     --fail-under=95 | tee "$ART/coverage-policy-$TAG.txt" || fail "[$TAG] policy branch coverage < 95%"

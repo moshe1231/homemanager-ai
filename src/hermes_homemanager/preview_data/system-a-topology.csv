@@ -1,0 +1,16 @@
+keypad_id,model,button,environment,module_id,input_index,source,note
+KP-SALA-1,6-keys,1,Sala,mod-a01,1,projeto-sintetico,
+KP-SALA-1,6-keys,2,Sala,mod-a01,2,projeto-sintetico,
+KP-SALA-1,6-keys,3,Sala,mod-a01,3,projeto-sintetico,
+KP-SALA-1,6-keys,4,Sala,mod-a01,4,projeto-sintetico,
+KP-SALA-1,6-keys,5,Sala,mod-a01,5,projeto-sintetico,
+KP-SALA-1,6-keys,6,Sala,mod-a01,6,projeto-sintetico,
+KP-SALA-2,6-keys,1,Sala,mod-a01,1,projeto-sintetico,E1 paralelo intencional com KP-SALA-1 botao 1
+KP-SALA-2,6-keys,2,Sala,mod-a01,2,projeto-sintetico,E1 paralelo intencional com KP-SALA-1 botao 2
+KP-SUITE-A,4-keys,1,Suite A,mod-a02,1,projeto-sintetico,
+KP-SUITE-A,4-keys,2,Suite A,mod-a02,2,projeto-sintetico,
+KP-SUITE-A,4-keys,2,Suite A,mod-a02,3,projeto-sintetico,E2 botao repetido no mesmo teclado
+KP-SUITE-A,4-keys,4,Suite A,mod-a02,9,projeto-sintetico,E3 salto: botao 3 ausente
+KP-COZINHA,4-keys,1,Cozinha,mod-a02,9,projeto-sintetico,E4 entrada compartilhada com funcao incompativel (Suite A x Cozinha)
+KP-HALL,4-keys,1,Hall,mod-a09,1,projeto-sintetico,E5 modulo inexistente no inventario
+KP-VARANDA,4-keys,1,Varanda,mod-a03,13,projeto-sintetico,E6 entrada fora da faixa do modulo

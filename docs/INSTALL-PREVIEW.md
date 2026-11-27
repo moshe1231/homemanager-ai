@@ -1,0 +1,125 @@
+# Instalar a prévia V0 sem tocar nos perfis de agentes
+
+A CLI `homemanager-ai` funciona **sem agente, conta ou LLM**. A instalação cria um único ambiente Python no prefixo escolhido. Codex, Claude Code e Hermes recebem apenas um caminho de descoberta para os mesmos bytes de `skills/homemanager-ai/SKILL.md`. Não instala agentes, não roda seus binários, não procura credenciais e não edita `PATH`, inicialização do shell nem configuração de usuário. Os exemplos usam somente o projeto sintético `system-a`.
+
+## Linux limpo: da prévia ao primeiro relatório
+
+Pré-requisitos: checkout confiável e completo (incluindo a skill e o entry point no `pyproject.toml`), Linux, usuário **não root**, CPython 3.12 ou 3.14 com `venv` e `ensurepip`, filesystem local com `flock`, links simbólicos e rename atômico. Para obter as dependências, use PyPI **ou** um diretório local de wheels compatíveis (abaixo). Não é preciso instalar pytest, Docker ou um compilador. Não use `sudo` nem prefixo compartilhado. Escolha um diretório pai particular e um caminho cujos ancestrais não possam ser renomeados por pessoas não confiáveis. Mantenha o interpretador base instalado.
+
+No Bash, a partir da raiz do checkout, use uma sessão descartável. Para testar 3.14, troque apenas `python3.12` por `python3.14` e comece com outro `LAB`.
+
+```bash
+set -eu
+umask 077
+REPO=$(pwd -P)
+PY=$(command -v python3.12)
+test -f "$REPO/skills/homemanager-ai/SKILL.md"
+mkdir -p "$REPO/.ci-artifacts"
+LAB=$(mktemp -d "$REPO/.ci-artifacts/preview.XXXXXXXX")
+P="$LAB/install"
+mkdir -m 700 "$LAB/home" "$LAB/tmp"
+clean() { env -i HOME="$LAB/home" TMPDIR="$LAB/tmp" PATH="$PATH" PIP_CONFIG_FILE=/dev/null PIP_NO_INPUT=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 "$@"; }
+installer() { clean "$PY" -IB "$REPO/scripts/install_preview.py" "$@"; }
+installer detect
+agents=(--agent codex --agent claude --agent hermes)
+installer install --prefix "$P" "${agents[@]}" --dry-run
+test ! -e "$P"
+installer install --prefix "$P" "${agents[@]}" --apply
+clean "$P/current/bin/homemanager-ai" doctor --json
+clean "$P/current/bin/homemanager-ai" report --json
+```
+
+Espere `ok: true` e `physical_effects: 0` nos objetos JSON. Em uso normal, escolha um prefixo novo sob um diretório particular seu, em vez do prefixo descartável. Use o executável absoluto ou adicione `"$P/current/bin"` ao `PATH` **apenas da sessão**. Não mova um prefixo instalado. A detecção verifica somente nomes executáveis nos diretórios absolutos de `PATH`; não executa nem mesmo `--version`. Binário detectado não significa agente autenticado, compatível ou selecionado. Não há seleção automática.
+
+### Selecionar e verificar os adaptadores isolados
+
+| Seleção (repetível) | Caminho criado sob `$P` | Onde trabalhar |
+|---|---|---|
+| `--agent standalone` | `current/bin/homemanager-ai`, sem skill de agente | qualquer diretório |
+| `--agent codex` | `workspace/.agents/skills/homemanager-ai/SKILL.md` | workspace dedicado `$P/workspace` |
+| `--agent claude` | `workspace/.claude/skills/homemanager-ai/SKILL.md` | o mesmo workspace de projeto |
+| `--agent hermes` | `hermes-home/skills/homemanager-ai/SKILL.md` | **`HERMES_HOME=$P/hermes-home`**, não o perfil ativo |
+
+Na primeira instalação, omitir `--agent` instala só a CLI. Depois, omitir preserva a seleção; fornecer `--agent` define o **conjunto completo** pretendido. Exemplo para trocar de três agentes para Codex + Hermes sem reconstruir o núcleo:
+
+```bash
+installer update --prefix "$P" --agent codex --agent hermes --dry-run
+# Acrescente --apply no lugar de --dry-run somente se quiser fazer essa troca.
+```
+
+Para qualificar os três caminhos sem abrir um cliente, obter token ou enviar prompt, ainda com a seleção inicial:
+
+```bash
+(
+  cd "$P/workspace"
+  export PATH="$P/current/bin:$PATH" HOME="$LAB/home"
+  export CODEX_HOME="$LAB/codex-home" CLAUDE_CONFIG_DIR="$LAB/claude-config" HERMES_HOME="$P/hermes-home"
+  cmp "$REPO/skills/homemanager-ai/SKILL.md" .agents/skills/homemanager-ai/SKILL.md
+  cmp "$REPO/skills/homemanager-ai/SKILL.md" .claude/skills/homemanager-ai/SKILL.md
+  cmp "$REPO/skills/homemanager-ai/SKILL.md" "$HERMES_HOME/skills/homemanager-ai/SKILL.md"
+  homemanager-ai report --json
+)
+```
+
+Isso verifica o **layout instalado**, não a descoberta por uma versão específica do cliente nem o comportamento de um modelo. Para homologar um cliente futuramente, use conta de SO descartável, sem chaveiros ou sessões existentes, nesse workspace e com esses homes. Anote a versão, verifique a descoberta nativa da skill e a chamada à CLI sintética; pare se pedir login, autorização de provedor ou importação de perfil. Um workspace ou `HERMES_HOME` separado **não** é uma sandbox do agente.
+
+## Wheels verificadas; instalação offline
+
+Apenas a obtenção inicial das wheels requer rede. No computador de preparo, com o mesmo SO, arquitetura, ABI e versão de Python do destino, use o bloco de preparação acima até a definição de `installer`. Não copie o venv de outra máquina.
+
+```bash
+installer requirements > "$LAB/preview-pins.txt"
+clean "$PY" -IB -m venv "$LAB/fetch"
+mkdir "$LAB/wheels"
+clean "$LAB/fetch/bin/python" -IB -m pip download --index-url https://pypi.org/simple \
+  --only-binary=:all: --require-hashes -r "$LAB/preview-pins.txt" -d "$LAB/wheels"
+# No destino: checkout íntegro + wheels previamente obtidas; nenhum índice alternativo.
+P="$LAB/offline"
+agents=(--agent codex --agent claude --agent hermes)
+installer install --prefix "$P" --wheelhouse "$LAB/wheels" "${agents[@]}" --dry-run
+installer install --prefix "$P" --wheelhouse "$LAB/wheels" "${agents[@]}" --apply
+clean "$P/current/bin/homemanager-ai" doctor --json
+```
+
+Os pins são extraídos do lock do repositório para o Python escolhido (`requirements/dev-py312.lock` ou `dev-py314.lock`), sem instalar o extra `dev`. O builder temporário instala Hatchling e suas dependências; o venv final fica com o wheel não editável do checkout, Pydantic e suas dependências, sem pip nem backend de build. O bootstrap usa o pip de `ensurepip` do interpretador. `--wheelhouse` não recorre à rede quando falta wheel ou o hash falha. Sem essa opção, só as wheels fixadas são obtidas do PyPI; o build do projeto e a CLI não precisam de índice. Nenhum desses passos usa configuração pip, `.netrc` ou cache do usuário.
+
+## Atualizar, recuperar e desinstalar
+
+Feche os clientes e termine chamadas à CLI antes de alterar a instalação. Faça a atualização a partir da revisão confiável pretendida. O pré-voo confere o recibo, tipo e destino dos links, e o conteúdo/modos da geração instalada. Mudanças nos insumos do pacote, da skill, do instalador ou do interpretador constroem nova geração privada antes da troca de `current`. Um prefixo/link alheio não é adotado mesmo que aponte para o lugar esperado. Use `--dry-run` (padrão) antes de cada `--apply`.
+
+```bash
+installer update --prefix "$P" --wheelhouse "$LAB/wheels" --dry-run
+installer update --prefix "$P" --wheelhouse "$LAB/wheels" --apply
+# Sem mudança: "No changes.". Após interrupção de publicação:
+installer recover --prefix "$P" --dry-run
+installer recover --prefix "$P" --apply
+clean "$P/current/bin/homemanager-ai" doctor --json
+installer uninstall --prefix "$P" --dry-run
+installer uninstall --prefix "$P" --apply
+installer uninstall --prefix "$P" --apply  # nada a remover
+```
+
+No caminho online, omita `--wheelhouse`. Uma interrupção durante o **build** não troca a geração ativa: repita `install` ou `update`. Uma interrupção durante a **publicação** deixa o par antes/depois no recibo: `recover` completa a publicação localmente sem rebuild. Enquanto houver transação pendente, não use os adaptadores. Diretórios de build nunca publicados, restos já destacados (`.retired-*`) ou links temporários de uma interrupção não são adotados nem apagados por varredura. Inspecione-os manualmente. Recuperação de processo interrompido não é garantia contra corrupção de disco ou perda de energia.
+
+A desinstalação remove os links registrados e a geração verificada, **não** os relatórios, as configurações, o workspace, o home de Hermes nem seus diretórios. Se encontrou edição/colisão, ela para: preserve o arquivo, mova-o manualmente para local seguro e restaure o item esperado, ou use um prefixo novo; não há `--force`. Para reinstalar após uma desinstalação que deixou diretórios ou dados, use prefixo novo. O recibo e o checkout são confiáveis sob o mesmo UID; não há defesa contra outro processo malicioso do próprio usuário que possa alterá-los. Não compartilhe o prefixo com escritores concorrentes.
+
+## Qualificação automatizada em checkout descartável
+
+Repita para cada Python. Com `REPO`, `PY`, `LAB`, `clean`, ambiente `fetch` e `wheels` preparados como acima, o runner de **testes** usa o lock de desenvolvimento (não é o venv do produto):
+
+```bash
+TAG=$(clean "$PY" -IB -c 'import sys; print(f"py3{sys.version_info.minor}")')
+clean "$LAB/fetch/bin/python" -IB -m pip install --index-url https://pypi.org/simple \
+  --require-hashes -r "$REPO/requirements/dev-$TAG.lock"
+clean "$LAB/fetch/bin/python" -IB -m pip install --no-deps --no-build-isolation --no-index "$REPO"
+clean env PREVIEW_TEST_WHEELHOUSE="$LAB/wheels" "$LAB/fetch/bin/python" -B -m pytest \
+  -q -p no:cacheprovider tests/test_preview_install*.py
+clean "$LAB/fetch/bin/ruff" check --no-cache scripts/install_preview.py tests/test_preview_install*.py
+clean "$LAB/fetch/bin/ruff" format --check --no-cache scripts/install_preview.py tests/test_preview_install*.py
+```
+
+Sem `PREVIEW_TEST_WHEELHOUSE`, o teste de empacotamento real é pulado; isso **não** qualifica a instalação offline. Os demais exercitam o filesystem real em diretórios descartáveis de `.ci-artifacts`, com substituição apenas do build dispendioso. O teste offline constrói o wheel do pacote em checkout de teste, executa `doctor` e `report`, muda a fonte da skill **na cópia**, atualiza e desinstala. Não inicia agentes.
+
+## Mac M5: roteiro manual futuro, não homologado
+
+Não usar a máquina ou conta pessoal para a primeira prova. Em uma conta de teste nova no Mac M5, sem iCloud/chaveiro importado, agent homes ou credenciais, registrar `sw_vers`, `uname -m`, `sysctl -n machdep.cpu.brand_string`, `python3.12 -VV` (ou 3.14) e revisão do checkout. Exigir `arm64` nativo; não misturar Rosetta/wheels x86. Repetir **no Mac**, em Bash e com caminho físico (`pwd -P`), os blocos Linux de preparo, aquisição de wheels, instalação offline, seleção, `cmp`, `doctor`, `report`, atualização/recuperação/desinstalação e suíte automatizada. Repetir a instalação com prefixos novos para `standalone`, `codex`, `claude` e `hermes`. Para a prova offline, desabilitar a rede após obter as dependências. Registrar falta de wheel compatível, diferenças de permissões, `flock`, links ou descoberta como falhas/pendências: não afrouxar as guardas, não usar `sudo` nem perfis existentes. Homologação por versão de agente exige a prova nativa separada acima. Este roteiro não constitui evidência de execução no macOS.
