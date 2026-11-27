@@ -21,15 +21,52 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = "skills/homemanager-ai/SKILL.md"
+SKILL_DIR = Path(SKILL).parent
 CLI = "homemanager-ai"
 ADAPTERS = {
-    "codex": Path("workspace/.agents") / SKILL,
-    "claude": Path("workspace/.claude") / SKILL,
-    "hermes": Path("hermes-home") / SKILL,
+    "codex": Path("workspace/.agents") / SKILL_DIR,
+    "claude": Path("workspace/.claude") / SKILL_DIR,
+    "hermes": Path("hermes-home") / SKILL_DIR,
 }
 RECEIPT = ".homemanager-preview-v0.json"
 RUNTIME = {"pydantic", "pydantic-core", "typing-inspection", "typing-extensions", "annotated-types"}
 BACKEND = {"hatchling", "tomlkit", "packaging", "pathspec", "pluggy", "trove-classifiers"}
+
+
+# Reviewed build inputs. Adding a module or resource requires an explicit manifest change.
+PACKAGE_FILES = (
+    "__init__.py",
+    "audit/__init__.py",
+    "audit/log.py",
+    "audit/values.py",
+    "cli.py",
+    "connector/__init__.py",
+    "connector/port.py",
+    "connector/simulator.py",
+    "domain/__init__.py",
+    "domain/approval.py",
+    "domain/canonical.py",
+    "domain/effects.py",
+    "domain/execution.py",
+    "domain/locks.py",
+    "domain/plan.py",
+    "domain/schemas.py",
+    "domain/snapshot.py",
+    "domain/system.py",
+    "domain/types.py",
+    "errors.py",
+    "fixtures/__init__.py",
+    "fixtures/generator.py",
+    "policy/__init__.py",
+    "policy/catalog.py",
+    "policy/decide.py",
+    "policy/grants.py",
+    "preview.py",
+    "preview_data/system-a-keypads.json",
+    "preview_data/system-a-topology.csv",
+    "preview_topology.py",
+    "py.typed",
+)
 
 
 class Refused(ValueError):
@@ -48,22 +85,33 @@ def detect():
     print("standalone: always available")
 
 
+def trusted_directory(p, info, private_from):
+    # Sticky system temp dirs protect existing, trusted-owned children. Never create
+    # a prefix, entry or link directly in a shared directory.
+    private = p.is_relative_to(private_from)
+    sticky_parent = not private and info.st_uid == 0 and info.st_mode & stat.S_ISVTX
+    check(info.st_uid in {0, os.getuid()} and (not info.st_mode & 0o022 or sticky_parent), f"untrusted directory: {p}")
+    if sys.platform == "darwin":
+        # Extended ACLs on macOS can grant delete/delete_child independently of mode.
+        # Use the system metadata listing (-d: directory itself, -e: show ACL entries).
+        listing = subprocess.check_output(["/bin/ls", "-ldbe", p], env={"LC_ALL": "C"})
+        check(len(listing.splitlines()) == 1, f"directory with extended ACL: {p}")
+    elif private:
+        # Linux masks access ACLs by group mode, but an inheritable ACL overrides umask.
+        check("system.posix_acl_default" not in os.listxattr(p), f"directory with default ACL: {p}")
+
+
 def directory_chain(path, *, private_from=None):
     for p in (*reversed(path.parents), path):
         try:
             info = p.lstat()
         except FileNotFoundError:
+            if private_from is not None and private_from.is_relative_to(p):
+                raise  # All ancestors through the trusted parent must already exist.
             return
         check(stat.S_ISDIR(info.st_mode), f"not a real directory: {p}")
         if private_from is not None:
-            # The caller chooses a trusted parent path. Its own subtree must not be shared,
-            # even with the user's group. Above it allow a trusted group's project container.
-            write_bits = 0o022 if p.is_relative_to(private_from) else 0o002
-            check(
-                info.st_uid in {0, os.getuid()}
-                and (not info.st_mode & write_bits or (info.st_uid == 0 and info.st_mode & stat.S_ISVTX)),
-                f"untrusted directory: {p}",
-            )
+            trusted_directory(p, info, private_from)
 
 
 def regular(path):
@@ -77,16 +125,9 @@ def source():
     files = {k: regular(ROOT / k) for k in ("pyproject.toml", "README.md", SKILL)}
     meta = tomllib.loads(files["pyproject.toml"].decode())
     check(CLI in meta["project"].get("scripts", {}), f"missing {CLI} entry point")
-    pkg = ROOT / "src/hermes_homemanager"
-    directory_chain(pkg)
-    for base, dirs, names in os.walk(pkg, onerror=raise_error):
-        dirs[:] = [d for d in dirs if d != "__pycache__"]
-        for d in dirs:
-            directory_chain(Path(base, d))
-        for name in names:
-            p = Path(base, name)
-            if not name.endswith((".pyc", ".pyo")):
-                files[str(p.relative_to(ROOT))] = regular(p)
+    for name in PACKAGE_FILES:
+        path = f"src/hermes_homemanager/{name}"
+        files[path] = regular(ROOT / path)
     return files, locked_requirements()
 
 
@@ -109,7 +150,28 @@ def raise_error(exc):
     raise exc
 
 
-def build(directory, inputs, pins, wheelhouse):
+def local_wheels(house, pins):
+    """Snapshot one locked artifact per pin; never give pip a directory to discover."""
+    check(house.is_absolute() and house.anchor == "/" and ".." not in house.parts, "require absolute local wheelhouse")
+    directory_chain(house, private_from=house)
+    wheels = {}
+    for entry in house.iterdir():
+        match = re.fullmatch(
+            r"([A-Za-z0-9_]+)-([A-Za-z0-9_.+!]+)-(?:[0-9]\w*-)?[\w.]+-[\w.]+-[\w.]+\.whl", entry.name, re.ASCII
+        )
+        check(match, f"not a local wheel filename: {entry.name}")
+        name, version = match.groups()
+        name = name.lower().replace("_", "-")
+        check(name in pins and pins[name].split()[0] == f"{name}=={version}", f"unexpected wheel: {entry.name}")
+        check(name not in wheels, f"multiple wheels for {name}; prepare one wheelhouse per runtime")
+        data = regular(entry)
+        check(f"--hash=sha256:{sha(data)}" in pins[name].split()[1:], f"wheel digest mismatch: {entry.name}")
+        wheels[name] = (entry.name, data)
+    check(wheels.keys() == pins.keys(), "missing locked local wheel; no network fallback")
+    return wheels
+
+
+def build(directory, inputs, pins, wheels):
     """Build offline from the source snapshot after obtaining only hash-locked wheels."""
     with tempfile.TemporaryDirectory(dir=directory, prefix=".build-") as tmp:
         work = Path(tmp)
@@ -130,15 +192,38 @@ def build(directory, inputs, pins, wheelhouse):
 
         builder = work / "builder"
         venv = directory / "venv"
-        call(sys.executable, "-IB", "-m", "venv", builder)
-        call(sys.executable, "-IB", "-m", "venv", "--copies", "--without-pip", venv)
+        base_python = Path(sys._base_executable).resolve(strict=True)
+        call(base_python, "-IB", "-m", "venv", builder)
+        call(base_python, "-IB", "-m", "venv", "--copies", "--without-pip", venv)
         pip = [builder / "bin/python", "-IB", "-m", "pip"]
         py = venv / "bin/python"
-        index = ["--no-index", "--find-links", wheelhouse] if wheelhouse else ["--index-url", "https://pypi.org/simple"]
+        requirements = pins.copy()
+        index = ["--index-url", "https://pypi.org/simple"]
+        if wheels is not None:
+            env["PIP_NO_INDEX"] = "1"
+            index = ["--no-index"]
+            local = work / "local-wheels"
+            local.mkdir()
+            for name, (filename, data) in wheels.items():
+                path = local / filename
+                path.write_bytes(data)
+                requirements[name] = f"{path.as_uri()} {pins[name].split(maxsplit=1)[1]}"
         for group, target in ((BACKEND, []), (RUNTIME, ["--python", py])):
             req = work / "pins.txt"
-            req.write_text("\n".join(pins[n] for n in sorted(group)) + "\n")
-            call(*pip, *target, "install", "--no-compile", "--only-binary=:all:", "--require-hashes", *index, "-r", req)
+            req.write_text("\n".join(requirements[n] for n in sorted(group)) + "\n")
+            call(
+                *pip,
+                *target,
+                "install",
+                "--no-deps",
+                "--no-compile",
+                "--only-binary=:all:",
+                "--require-hashes",
+                *index,
+                "-r",
+                req,
+            )
+        call(*pip, "check")
         src = work / "source"
         for name, data in inputs.items():
             path = src / name
@@ -156,7 +241,8 @@ def build(directory, inputs, pins, wheelhouse):
         wrapper.parent.mkdir()
         wrapper.write_text(f'#!/bin/sh\nexec {shlex.quote(str(py))} -IB {shlex.quote(str(entry))} "$@"\n')
         wrapper.chmod(0o700)
-        (directory / "SKILL.md").write_bytes(inputs[SKILL])
+        (directory / SKILL_DIR).mkdir(parents=True)
+        (directory / SKILL).write_bytes(inputs[SKILL])
         call(wrapper, "--version")
 
 
@@ -170,7 +256,7 @@ def digest(items):
 
 def inventory(root):
     """Never follow links. Include extras, empty directories, link targets and permission changes."""
-    directory_chain(root)
+    directory_chain(root, private_from=root.parent)
     items = []
     for base, dirs, names in os.walk(root, onerror=raise_error):
         for name in dirs + names:
@@ -179,6 +265,7 @@ def inventory(root):
             if stat.S_ISLNK(st.st_mode):
                 value = os.readlink(path)
             elif stat.S_ISDIR(st.st_mode):
+                trusted_directory(path, st, root.parent)
                 value = ""
             else:
                 check(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, f"unexpected file type: {path}")
@@ -223,7 +310,7 @@ def validate_state(s):
 def ledger(prefix, old, new):
     # The before/after pair is a redo journal. Atomic replace never publishes half a receipt.
     with tempfile.NamedTemporaryFile(dir=prefix, delete=False) as temp:
-        temp.write(json.dumps({"prefix": str(prefix), "before": old, "after": new}).encode())
+        temp.write(json.dumps({"layout": 2, "prefix": str(prefix), "before": old, "after": new}).encode())
         temp.flush()
         os.fsync(temp.fileno())
     os.replace(temp.name, prefix / RECEIPT)
@@ -234,8 +321,12 @@ def read_ledger(prefix):
     st = receipt.lstat()
     check(st.st_nlink == 1 and st.st_uid == os.getuid() and st.st_mode & 0o077 == 0, "unsafe receipt")
     data = json.loads(regular(receipt))
+    check(not isinstance(data, dict) or "layout" in data, "earlier preview layout; preserve it and use a new prefix")
     check(
-        isinstance(data, dict) and data.keys() == {"prefix", "before", "after"} and data["prefix"] == str(prefix),
+        isinstance(data, dict)
+        and data.keys() == {"layout", "prefix", "before", "after"}
+        and data["layout"] == 2
+        and data["prefix"] == str(prefix),
         "invalid receipt or moved installation",
     )
     for key in ("before", "after"):
@@ -249,7 +340,7 @@ def links(prefix, state):
     result = {prefix / "current": state["release"]}
     for agent in state["agents"]:
         path = prefix / ADAPTERS[agent]
-        result[path] = os.path.relpath(prefix / "current/SKILL.md", path.parent)
+        result[path] = os.path.relpath(prefix / "current" / SKILL_DIR, path.parent)
     return result
 
 
@@ -317,13 +408,16 @@ def check_prefix(prefix):
         "prefix must be an absolute, normalized path",
     )
     check(not any(c in str(prefix) for c in "\r\n\0"), "unsafe prefix")
-    home = Path.home()
+    home = Path.home().resolve()
     check(prefix != home and prefix != ROOT, "use a new dedicated prefix")
-    check(not ({".hermes", ".claude", ".codex", ".agents", ".git"} & set(prefix.parts)), "not inside agent profiles")
-    for k in ("HERMES_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME"):
-        if os.environ.get(k):
-            profile = Path(os.environ[k]).absolute()
-            check(not prefix.is_relative_to(profile), "not inside agent profiles")
+    names = {".hermes", ".claude", ".codex", ".agents"}
+    check(not ((names | {".git"}) & set(prefix.parts)), "not inside agent profiles")
+    profiles = [home / n for n in names]
+    profiles.extend(Path(os.environ[k]) for k in ("HERMES_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME") if os.getenv(k))
+    for profile in profiles:
+        # Resolve directory names only. Do not list a profile or open any of its files.
+        physical = profile.resolve()
+        check(not (prefix.is_relative_to(physical) or physical.is_relative_to(prefix)), "overlaps agent profile")
     directory_chain(prefix, private_from=prefix.parent)
     for p in (prefix.parent, prefix) if prefix.exists() else (prefix.parent,):
         s = p.stat()
@@ -342,11 +436,14 @@ def exclusive(parent):
 
 def operate(args, prefix):
     has_receipt = os.path.lexists(prefix / RECEIPT)
-    if not has_receipt and args.action in {"uninstall", "recover"}:
+    if not has_receipt and args.action == "uninstall":
         print("No managed installation; nothing removed.")
         return
     if not has_receipt:
         check(not prefix.exists() or not any(prefix.iterdir()), "unowned nonempty prefix; choose a fresh directory")
+        if args.action == "recover":
+            print("No receipt or unpublished data; run install to start.")
+            return
     old, current = read_ledger(prefix) if has_receipt else (None, None)
     verify(prefix, old, current)
     if old != current:
@@ -362,6 +459,7 @@ def operate(args, prefix):
         return
     check(args.action != "update" or current, "not installed; use install")
     files, pins = source()
+    wheels = local_wheels(args.wheelhouse, pins) if args.wheelhouse is not None else None
     key = digest(
         [(k, sha(v)) for k, v in files.items()]
         + list(pins.items())
@@ -391,7 +489,7 @@ def operate(args, prefix):
         directory = prefix / new["release"]
         directory.mkdir(mode=0o700)
         try:
-            build(directory, files, pins, args.wheelhouse)
+            build(directory, files, pins, wheels)
             new["tree"] = tree_hash(directory)
             verify(prefix, current, current)  # building can take minutes; do not retire a changed tree
         except BaseException:
@@ -425,10 +523,7 @@ def main(argv=None):
         check(args.prefix, "--prefix is required")
         check(not args.agent or args.action in {"install", "update"}, "--agent is only for install/update")
         check_prefix(args.prefix)
-        if args.wheelhouse:
-            check(
-                args.wheelhouse.is_absolute() and args.wheelhouse.is_dir(), "provide an absolute wheelhouse directory"
-            )
+        check(not args.wheelhouse or args.action in {"install", "update"}, "--wheelhouse is only for install/update")
         mask = os.umask(0o077)
         try:
             with exclusive(args.prefix.parent):

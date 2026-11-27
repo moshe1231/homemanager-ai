@@ -17,7 +17,9 @@ Controles CP22: hooks de commit e push, CI por PR, sem proteção obrigatória d
 
 Entrega funcional privada: CLI independente, planejador sintético sem escrita, leitura das topologias/personalizações, skill de domínio única, instalador e tutoriais [pt-BR](docs/QUICK-START.md) e [inglês](docs/QUICK-START.en.md). O checkpoint de implementação do código é `453d834`. PR documental nº 1; base do PR funcional: `docs/realinhamento-local-first`. Distinguir ensaio nativo de um agente, comparações da CLI e testes do harness da fundação. A evidência final por SHA pertence aos checks/pareceres do PR funcional.
 
-Pendências: revisão do candidato,
+Revisão técnica do primeiro candidato: corrigidos o limite de confiança dos ancestrais do instalador, lista de arquivos do wheel, fonte offline, recibo inicial, aliases de perfil, descoberta do Codex e tratamento de intenções já conformes ou parcialmente pendentes. A [matriz de qualificação](docs/COMPATIBILIDADE-V0.md) separa descoberta nativa, execução direta e inferência. Por decisão do mantenedor, a demonstração conduzida pelo modelo permanece pendente, sem reutilizar contas existentes. O PR privado nº 2 mantém o gate aberto.
+
+Pendências: aceite humano do candidato,
 AGENTS protegido (ausente nesta exportação, sem arquivo substituto de instruções), BL-112,
 BL-113, LEGAL-01, LAB-01, BL-010/R2-O1 e dependências da SP02 conforme BACKLOG/ROADMAP.
 A abertura de nova sessão no Orca é coordenação interna, não requisito de instalação do produto.
