@@ -29,6 +29,9 @@ Não fornecer códigos secretos ao chat ou a modelos.
 Ver [DEVELOPMENT](docs/DEVELOPMENT.md), [ARCHITECTURE](docs/ARCHITECTURE.md),
 [SECURITY](docs/SECURITY.md), [TESTING](docs/TESTING.md), [ADRs](docs/adr/README.md),
 [ROADMAP](docs/ROADMAP.md), [BACKLOG](docs/BACKLOG.md) e [PROJECT_STATUS](PROJECT_STATUS.md).
+Especificações planejadas preservadas em [PRODUCT](docs/PRODUCT.md),
+[PROGRAMMING-ENGINE](docs/PROGRAMMING-ENGINE.md), [DOCUMENTATION-ENGINE](docs/DOCUMENTATION-ENGINE.md),
+[GATEWAYS](docs/GATEWAYS.md) e [HERMES-COMPATIBILITY](docs/HERMES-COMPATIBILITY.md).
 
 ## Licença e distribuição
 

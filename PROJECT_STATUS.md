@@ -7,7 +7,7 @@ Python3.11 não qualificado. Código funcional da fundação preservado na expor
 
 Etapa: BL-009, preparação de repositório sanitizado independente. Parar no gate de autorização
 do primeiro push privado; não criar remoto, origin ou publicar. Nenhuma SP02 iniciada.
-A exportação terá CI própria no primeiro commit congelado; evidências/resultados ficam fora do Git.
+A exportação exige CI própria no HEAD congelado; evidências/resultados ficam fora do Git.
 
 Pendências: identidade/permissões GitHub e plano, CODEOWNERS, primeiro push, migração Orca,
 AGENTS protegido (ausente nesta exportação, sem arquivo substituto de instruções), BL-112,
