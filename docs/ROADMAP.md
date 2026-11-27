@@ -2,7 +2,7 @@
 
 ## Realinhamento HomeManager AI — decisão CP22
 
-Preservar SP00/SP01 e os Gates A/B. A sequência abaixo não muda um gate aprovado ; só a V0 está autorizada. Sob a [ADR-0015 aceita](adr/0015-nucleo-compartilhado-local-first.md), separar entregas sintéticas de habilitação real. O detalhamento anterior permanece como referência de rastreabilidade.
+Preservar SP00/SP01 e os Gates A/B. A sequência abaixo não muda um gate aprovado; só a V0 está autorizada. Sob a [ADR-0015 aceita](adr/0015-nucleo-compartilhado-local-first.md), separar entregas sintéticas de habilitação real. O detalhamento anterior permanece como referência de rastreabilidade.
 
 1. **Acesso local ao simulador:** antecipar CLI (BL-506), uma skill de domínio (BL-504), instalação/diagnóstico e teste por terceiro (BL-510). Oferecer inventário sintético e relatório básico; não exigir broker privilegiado nem senha. Gate: notebook limpo, tarefa completa e recuperação sem intervenção da equipe.
 2. **Planejamento local:** reaproveitar identidade, schemas e política; antecipar BL-306, BL-401–404 e a parte sintética de BL-509. Gate: diff/plano explicáveis, erros de entrada e alvo divergente recusados, sem efeitos físicos.

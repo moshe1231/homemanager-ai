@@ -15,6 +15,8 @@ Somente consulta, engenharia de plano, diferenças previstas e relatório sinté
 
 Controles CP22: hooks de commit e push, CI por PR, sem proteção obrigatória de main no servidor. A escrita protegida de AGENTS expirou sem consentimento; rascunho preservado fora do Git, sem repetição nem substituto.
 
+Entrega funcional privada: CLI independente, planejador sintético sem escrita, leitura das topologias/personalizações, skill de domínio única, instalador e tutoriais [pt-BR](docs/QUICK-START.md) e [inglês](docs/QUICK-START.en.md). O checkpoint de implementação do código é `453d834`. PR documental nº 1; base do PR funcional: `docs/realinhamento-local-first`. Não confundir ensaio com cliente real, comparações da CLI ou testes do harness da fundação. A evidência final por SHA pertence aos checks/pareceres do PR funcional.
+
 Pendências: revisão do candidato,
 AGENTS protegido (ausente nesta exportação, sem arquivo substituto de instruções), BL-112,
 BL-113, LEGAL-01, LAB-01, BL-010/R2-O1 e dependências da SP02 conforme BACKLOG/ROADMAP.

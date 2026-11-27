@@ -6,7 +6,13 @@ English: An independent community AI integration for Home Manager professionals,
 
 Um núcleo, instalação local e agentes à escolha do integrador. A V0 privada de consulta e planejamento em simulador foi autorizada no CP22. Autorização não é homologação. Veja a [decisão local-first](docs/adr/0015-nucleo-compartilhado-local-first.md).
 
-## Estado qualificado
+## Experimentar a V0 privada
+
+[Primeira tarefa (pt-BR)](docs/QUICK-START.md) · [Quick Start (English)](docs/QUICK-START.en.md) · [Instalação, agentes e recuperação](docs/INSTALL-PREVIEW.md).
+
+A CLI `homemanager-ai` abre `system-a`, lista ambientes e equipamentos, compara personalização e ligações de HomePads e apresenta um plano validado. Ela não aprova nem executa o plano. A [skill única](skills/homemanager-ai/SKILL.md) usa os mesmos comandos disponíveis ao integrador; ver [decisões de reuso](docs/REUSO-CP22.md). A instalação do núcleo não requer agente nem inferência.
+
+## Estado qualificado da fundação (SP01)
 
 SP01 encerrada; Gate B aprovado pelo mantenedor após revisão independente.
 Python 3.12 e 3.14 qualificados: 520 testes por runtime, incluindo 96 do scanner,
