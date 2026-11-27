@@ -26,7 +26,7 @@ homemanager-ai inventory --project system-a --json
 homemanager-ai analyze
 ```
 
-Em `system-a` há seis ambientes, três módulos, 38 dispositivos e 22 posições em seis HomePads. No JSON, `inventory` traz os IDs e capacidades do inventário; `positions` separa o número lógico da posição física e aponta a entrada e o evento; `snapshot.states` mostra as listas de ações atuais, inclusive as vazias. Não confunda entrada lógica com botão físico. Entre as 19 ocorrências de inconsistência ou falta de informação estão uma ligação compartilhada sem confirmação de paralelo, uma tecla repetida e outra ausente. Uma ocorrência não é necessariamente um defeito físico.
+Em `system-a` há seis ambientes, três módulos, 38 dispositivos e 22 registros em seis HomePads: 20 posições com ordem física conhecida e dois registros de topologia sem posição física confirmada. No JSON, `inventory` traz os IDs e capacidades do inventário; `positions` separa o número lógico da posição física e aponta a entrada e o evento; `snapshot.states` mostra as listas de ações atuais, inclusive as vazias. Não confunda entrada lógica com botão físico. Entre as 19 ocorrências de inconsistência ou falta de informação estão uma ligação compartilhada sem confirmação de paralelo, uma tecla repetida e outra ausente. Uma ocorrência não é necessariamente um defeito físico.
 
 ## 3. Prepare e confira um plano
 

@@ -1,0 +1,31 @@
+# Compatibilidade: o que foi exercitado
+
+**Descoberta** é o cliente listar a skill instalada. **Execução da CLI** é o núcleo realizar a tarefa. **Qualificação ponta a ponta** exige que um modelo, naquele cliente, selecione e use a skill, chame a CLI, interprete a saída correta e respeite as recusas. Nenhuma dessas evidências implica a seguinte. Uma assinatura de chat não garante acesso ao cliente, à API ou ao modelo.
+
+## Evidência inicial CP22 — Linux x86_64
+
+| Superfície / versão | Evidência no checkpoint | Limite |
+| --- | --- | --- |
+| CLI independente | Em `9e8e376`: instalação offline em Debian Bookworm limpo, sem rede, como usuário não root. Inventário, plano, validação por stdin, relatório e desinstalação. | Docker foi infraestrutura do ensaio, ausente *dentro* do ambiente de uso. Não é requisito do produto. |
+| Codex CLI 0.172.0 | Em `453d834`, `app-server` por stdio concluiu `initialize` e `skills/list`; o link de arquivo do primeiro instalador **não** foi descoberto. O controle com link de diretório encontrou `homemanager-ai`, escopo `repo`, habilitada. | Não confundir o controle positivo com a aprovação daquela versão do instalador. |
+| Claude Code 2.1.311 | Em `453d834`, inicialização por stream JSON, sem prompt: a skill surgiu como comando de projeto. Ocultar somente o adaptador retirou a entrada. | Registro de comando, não invocação. |
+| Hermes 0.21.5+4775.g3ebbaf5 | Em `453d834`, lista nativa local habilitada e leitura da skill idêntica à fonte. Houve aviso sobre o destino do link fora do diretório confiável. | Não desativar a verificação. Contratos históricos do harness não são ensaio da tarefa por LLM. |
+
+Nas três configurações isoladas do checkpoint, as nove consultas diretas à CLI mais a revalidação do export produziram saídas idênticas. Foram **zero** chamadas de ferramenta selecionadas por um modelo. Por decisão do mantenedor, a inferência fica pendente: não reutilizar contas, perfis ou sessões existentes para preencher a matriz.
+
+## Matriz de alcance
+
+As 40 combinações estudadas no realinhamento são 8 superfícies × 5 ambientes do operador, não quarenta homologações. Linux local, Linux no WSL2 e Hermes hospedado para um operador remoto não são a mesma configuração. A orientação para executar o ensaio Apple Silicon está em [INSTALL-PREVIEW](INSTALL-PREVIEW.md).
+
+| Superfície | Linux | macOS Apple Silicon | macOS Intel | Windows nativo | WSL2 |
+| --- | --- | --- | --- | --- | --- |
+| Codex CLI | Descoberta: ver evidência acima | Pendente | Pendente | Pendente | Pendente |
+| Claude Code | Registro nativo | Pendente | Pendente | Pendente | Pendente |
+| Hermes local | Lista/leitura nativas | Pendente | Pendente | Pendente | Pendente |
+| Hermes em VPS | Modalidade de operação contínua não homologada | Não ensaiado | Não ensaiado | Não ensaiado | Não ensaiado |
+| OpenCode | Não ensaiado | Não ensaiado | Não ensaiado | Não ensaiado | Não ensaiado |
+| Claude Desktop | Não ensaiado | Não ensaiado | Não ensaiado | Não ensaiado | Não ensaiado |
+| Claude App | Não ensaiado | Não ensaiado | Não ensaiado | Não ensaiado | Não ensaiado |
+| ChatGPT App | Não ensaiado | Não ensaiado | Não ensaiado | Não ensaiado | Não ensaiado |
+
+Uma célula não ensaiada não é promessa de disponibilidade nativa do cliente. Outros agentes compatíveis são candidatos, não requisitos. Não há listener público, MCP nem adaptador de chat na V0.

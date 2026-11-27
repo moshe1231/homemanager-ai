@@ -8,7 +8,7 @@ Um núcleo, instalação local e agentes à escolha do integrador. A V0 privada 
 
 ## Experimentar a V0 privada
 
-[Primeira tarefa (pt-BR)](docs/QUICK-START.md) · [Quick Start (English)](docs/QUICK-START.en.md) · [Instalação, agentes e recuperação](docs/INSTALL-PREVIEW.md).
+[Primeira tarefa (pt-BR)](docs/QUICK-START.md) · [Quick Start (English)](docs/QUICK-START.en.md) · [Instalação, agentes e recuperação](docs/INSTALL-PREVIEW.md) · [Compatibilidade efetivamente ensaiada](docs/COMPATIBILIDADE-V0.md).
 
 A CLI `homemanager-ai` abre `system-a`, lista ambientes e equipamentos, compara personalização e ligações de HomePads e apresenta um plano validado. Ela não aprova nem executa o plano. A [skill única](skills/homemanager-ai/SKILL.md) usa os mesmos comandos disponíveis ao integrador; ver [decisões de reuso](docs/REUSO-CP22.md). A instalação do núcleo não requer agente nem inferência.
 
