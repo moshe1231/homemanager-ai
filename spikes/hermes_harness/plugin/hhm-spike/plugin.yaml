@@ -1,0 +1,7 @@
+name: hhm-spike
+version: "0.0.1"
+description: "hermes-homemanager SP01 spike plugin (BL-104/105/106). Synthetic data only; never install in a real profile."
+author: "hermes-homemanager contributors"
+provides_hooks:
+  - pre_tool_call
+  - pre_gateway_dispatch

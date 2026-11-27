@@ -1,0 +1,170 @@
+{
+  "$defs": {
+    "ApprovalChannel": {
+      "enum": [
+        "local_cli",
+        "chat",
+        "web"
+      ],
+      "title": "ApprovalChannel",
+      "type": "string"
+    },
+    "ApprovalFactor": {
+      "enum": [
+        "totp",
+        "passkey"
+      ],
+      "title": "ApprovalFactor",
+      "type": "string"
+    },
+    "ApprovalStatus": {
+      "enum": [
+        "pending",
+        "consumed",
+        "revoked",
+        "expired"
+      ],
+      "title": "ApprovalStatus",
+      "type": "string"
+    },
+    "Level": {
+      "description": "Permission levels. L1 includes L0; L2, L3 and L4 are independent grants that each also need L1.",
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "OperatorIdentity": {
+      "additionalProperties": false,
+      "description": "Who approved, as authenticated by the channel (never derived from message text).",
+      "properties": {
+        "issuer": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Issuer",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "subject_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Subject Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "issuer",
+        "subject_digest"
+      ],
+      "title": "OperatorIdentity",
+      "type": "object"
+    }
+  },
+  "$id": "hhm:approval-record/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approval_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Approval Id",
+      "type": "string"
+    },
+    "channel": {
+      "$ref": "#/$defs/ApprovalChannel"
+    },
+    "consumed_by": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Consumed By"
+    },
+    "expires_at": {
+      "title": "Expires At",
+      "type": "integer"
+    },
+    "factor": {
+      "$ref": "#/$defs/ApprovalFactor"
+    },
+    "factor_counter": {
+      "title": "Factor Counter",
+      "type": "integer"
+    },
+    "identity": {
+      "$ref": "#/$defs/OperatorIdentity"
+    },
+    "issued_at": {
+      "title": "Issued At",
+      "type": "integer"
+    },
+    "level": {
+      "$ref": "#/$defs/Level"
+    },
+    "nonce": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Nonce",
+      "type": "string"
+    },
+    "operator_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Operator Id",
+      "type": "string"
+    },
+    "plan_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Plan Hash",
+      "type": "string"
+    },
+    "reference_snapshot_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Reference Snapshot Digest",
+      "type": "string"
+    },
+    "scope_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Scope Digest",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ApprovalStatus",
+      "default": "pending"
+    },
+    "system_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "System Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "approval_id",
+    "operator_id",
+    "identity",
+    "channel",
+    "factor",
+    "system_digest",
+    "plan_hash",
+    "scope_digest",
+    "reference_snapshot_digest",
+    "level",
+    "issued_at",
+    "expires_at",
+    "nonce",
+    "factor_counter"
+  ],
+  "title": "ApprovalRecord",
+  "type": "object"
+}

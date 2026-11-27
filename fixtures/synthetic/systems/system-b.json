@@ -1,0 +1,1126 @@
+{
+ "inventory": {
+  "devices": [
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0101",
+    "environment_id": "env-05",
+    "name": "Carga 1.1",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0102",
+    "environment_id": "env-03",
+    "name": "Carga 1.2",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0103",
+    "environment_id": "env-01",
+    "name": "Carga 1.3",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0104",
+    "environment_id": "env-00",
+    "name": "Carga 1.4",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0105",
+    "environment_id": "env-03",
+    "name": "Carga 1.5",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0106",
+    "environment_id": "env-00",
+    "name": "Carga 1.6",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "LEVEL_100",
+     "LEVEL_50",
+     "LEVEL_0"
+    ],
+    "device_id": "dev-b0107",
+    "environment_id": "env-01",
+    "name": "Carga 1.7",
+    "type": "dimmer"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0108",
+    "environment_id": "env-03",
+    "name": "Carga 1.8",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0109",
+    "environment_id": "env-03",
+    "name": "Carga 1.9",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "LEVEL_100",
+     "LEVEL_50",
+     "LEVEL_0"
+    ],
+    "device_id": "dev-b0110",
+    "environment_id": "env-03",
+    "name": "Carga 1.10",
+    "type": "dimmer"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0111",
+    "environment_id": "env-03",
+    "name": "Carga 1.11",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0112",
+    "environment_id": "env-05",
+    "name": "Carga 1.12",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0201",
+    "environment_id": "env-04",
+    "name": "Carga 2.1",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0202",
+    "environment_id": "env-02",
+    "name": "Carga 2.2",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0203",
+    "environment_id": "env-03",
+    "name": "Carga 2.3",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0204",
+    "environment_id": "env-02",
+    "name": "Carga 2.4",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0205",
+    "environment_id": "env-01",
+    "name": "Carga 2.5",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0206",
+    "environment_id": "env-00",
+    "name": "Carga 2.6",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0207",
+    "environment_id": "env-02",
+    "name": "Carga 2.7",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0208",
+    "environment_id": "env-01",
+    "name": "Carga 2.8",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0209",
+    "environment_id": "env-01",
+    "name": "Carga 2.9",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0210",
+    "environment_id": "env-02",
+    "name": "Carga 2.10",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0211",
+    "environment_id": "env-01",
+    "name": "Carga 2.11",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0212",
+    "environment_id": "env-03",
+    "name": "Carga 2.12",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0301",
+    "environment_id": "env-02",
+    "name": "Carga 3.1",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "LEVEL_100",
+     "LEVEL_50",
+     "LEVEL_0"
+    ],
+    "device_id": "dev-b0302",
+    "environment_id": "env-01",
+    "name": "Carga 3.2",
+    "type": "dimmer"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "LEVEL_100",
+     "LEVEL_50",
+     "LEVEL_0"
+    ],
+    "device_id": "dev-b0303",
+    "environment_id": "env-02",
+    "name": "Carga 3.3",
+    "type": "dimmer"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "LEVEL_100",
+     "LEVEL_50",
+     "LEVEL_0"
+    ],
+    "device_id": "dev-b0304",
+    "environment_id": "env-03",
+    "name": "Carga 3.4",
+    "type": "dimmer"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0305",
+    "environment_id": "env-02",
+    "name": "Carga 3.5",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0306",
+    "environment_id": "env-04",
+    "name": "Carga 3.6",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0307",
+    "environment_id": "env-03",
+    "name": "Carga 3.7",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0308",
+    "environment_id": "env-04",
+    "name": "Carga 3.8",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "LEVEL_100",
+     "LEVEL_50",
+     "LEVEL_0"
+    ],
+    "device_id": "dev-b0309",
+    "environment_id": "env-02",
+    "name": "Carga 3.9",
+    "type": "dimmer"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "OPEN",
+     "CLOSE",
+     "STOP"
+    ],
+    "device_id": "dev-b0310",
+    "environment_id": "env-01",
+    "name": "Carga 3.10",
+    "type": "shade"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "ON",
+     "OFF"
+    ],
+    "device_id": "dev-b0311",
+    "environment_id": "env-04",
+    "name": "Carga 3.11",
+    "type": "relay"
+   },
+   {
+    "allowed_actions": [
+     "TOGGLE",
+     "LEVEL_100",
+     "LEVEL_50",
+     "LEVEL_0"
+    ],
+    "device_id": "dev-b0312",
+    "environment_id": "env-02",
+    "name": "Carga 3.12",
+    "type": "dimmer"
+   },
+   {
+    "allowed_actions": [
+     "POWER_LAST",
+     "POWER_OFF"
+    ],
+    "device_id": "dev-bir036",
+    "environment_id": "env-00",
+    "name": "Ar Sala",
+    "type": "climate_ir"
+   },
+   {
+    "allowed_actions": [
+     "POWER_OFF"
+    ],
+    "device_id": "dev-bir037",
+    "environment_id": "env-00",
+    "name": "TV Sala",
+    "type": "video_ir"
+   }
+  ],
+  "environments": [
+   {
+    "environment_id": "env-00",
+    "name": "Sala"
+   },
+   {
+    "environment_id": "env-01",
+    "name": "Cozinha"
+   },
+   {
+    "environment_id": "env-02",
+    "name": "Suite A"
+   },
+   {
+    "environment_id": "env-03",
+    "name": "Suite B"
+   },
+   {
+    "environment_id": "env-04",
+    "name": "Escritorio"
+   },
+   {
+    "environment_id": "env-05",
+    "name": "Varanda"
+   }
+  ],
+  "modules": [
+   {
+    "family": "relay-12",
+    "inputs": [
+     {
+      "index": 1,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 2,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 3,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 4,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 5,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 6,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 7,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 8,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 9,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 10,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 11,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 12,
+      "input_type": "disabled"
+     }
+    ],
+    "module_id": "mod-b01",
+    "name": "Modulo 1",
+    "outputs": 12
+   },
+   {
+    "family": "relay-12",
+    "inputs": [
+     {
+      "index": 1,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 2,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 3,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 4,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 5,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 6,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 7,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 8,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 9,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 10,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 11,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 12,
+      "input_type": "disabled"
+     }
+    ],
+    "module_id": "mod-b02",
+    "name": "Modulo 2",
+    "outputs": 12
+   },
+   {
+    "family": "relay-12",
+    "inputs": [
+     {
+      "index": 1,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 2,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 3,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 4,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 5,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 6,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 7,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 8,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 9,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 10,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 11,
+      "input_type": "pushbutton"
+     },
+     {
+      "index": 12,
+      "input_type": "disabled"
+     }
+    ],
+    "module_id": "mod-b03",
+    "name": "Modulo 3",
+    "outputs": 12
+   }
+  ],
+  "system": {
+   "integrator_account": "integrator-demo",
+   "interface_version": "SIM-1",
+   "login": "demo-b",
+   "origin": "https://hm-b.example.invalid:9443",
+   "system_code": "SYS-DEMO-B"
+  }
+ },
+ "schema": "hhm-synthetic-system/1",
+ "seed": 202,
+ "state": [
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0110",
+      "environment_id": "env-03"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 10,
+    "module_id": "mod-b01"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0111",
+      "environment_id": "env-03"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 11,
+    "module_id": "mod-b01"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0102",
+      "environment_id": "env-03"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 2,
+    "module_id": "mod-b01"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0103",
+      "environment_id": "env-01"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 3,
+    "module_id": "mod-b01"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0105",
+      "environment_id": "env-03"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 5,
+    "module_id": "mod-b01"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0106",
+      "environment_id": "env-00"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 6,
+    "module_id": "mod-b01"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0107",
+      "environment_id": "env-01"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 7,
+    "module_id": "mod-b01"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0108",
+      "environment_id": "env-03"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 8,
+    "module_id": "mod-b01"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0109",
+      "environment_id": "env-03"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 9,
+    "module_id": "mod-b01"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0201",
+      "environment_id": "env-04"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 1,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0210",
+      "environment_id": "env-02"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 10,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0211",
+      "environment_id": "env-01"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 11,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0202",
+      "environment_id": "env-02"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 2,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0203",
+      "environment_id": "env-03"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 3,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0204",
+      "environment_id": "env-02"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 4,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0205",
+      "environment_id": "env-01"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 5,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0206",
+      "environment_id": "env-00"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 6,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0207",
+      "environment_id": "env-02"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 7,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0208",
+      "environment_id": "env-01"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 8,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0209",
+      "environment_id": "env-01"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 9,
+    "module_id": "mod-b02"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0301",
+      "environment_id": "env-02"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 1,
+    "module_id": "mod-b03"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0310",
+      "environment_id": "env-01"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 10,
+    "module_id": "mod-b03"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0311",
+      "environment_id": "env-04"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 11,
+    "module_id": "mod-b03"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0302",
+      "environment_id": "env-01"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 2,
+    "module_id": "mod-b03"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0303",
+      "environment_id": "env-02"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 3,
+    "module_id": "mod-b03"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0304",
+      "environment_id": "env-03"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 4,
+    "module_id": "mod-b03"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0306",
+      "environment_id": "env-04"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 6,
+    "module_id": "mod-b03"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0307",
+      "environment_id": "env-03"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 7,
+    "module_id": "mod-b03"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0308",
+      "environment_id": "env-04"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 8,
+    "module_id": "mod-b03"
+   }
+  },
+  {
+   "actions": {
+    "actions": [
+     {
+      "action_code": "TOGGLE",
+      "device_id": "dev-b0309",
+      "environment_id": "env-02"
+     }
+    ]
+   },
+   "key_event": {
+    "event": "click",
+    "input_index": 9,
+    "module_id": "mod-b03"
+   }
+  }
+ ]
+}

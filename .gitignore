@@ -1,0 +1,68 @@
+# --- Secrets and credentials: never commit ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.kdbx
+vault/
+secrets/
+*.secret*
+*token*.json
+*cookies*
+*.har
+
+# --- Runtime state, sessions, browser profiles ---
+browser-profile/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+sessions/
+state/
+runtime/
+.cache/
+tmp/
+
+# --- Real evidence, backups, logs: they live in the private registry ---
+evidence/
+private/
+*.bkp
+*.log
+logs/
+snapshots/
+captures/
+out/
+build/
+dist/
+*.egg-info/
+
+# --- Generated documents (only synthetic examples may be versioned, explicitly) ---
+*.pdf
+*.zip
+
+# --- Tooling ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+
+# --- SP01 local tooling (project-isolated, never global) ---
+.venv-*/
+.tools/
+.hypothesis/
+coverage.xml
+.ci-artifacts/
+
+# Original independent review: retained byte-for-byte locally; absolute private links prevent versioning.
+# Only docs/SP01-INDEPENDENT-REVIEW-SANITIZED.md may be versioned. No scanner-rule exemption.
+/docs/SP01-INDEPENDENT-REVIEW.md

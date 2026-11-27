@@ -1,0 +1,14 @@
+# CI denylist (public). Used by scripts/ci.sh and the CI workflow when the private denylist
+# (HHM_PRIVATE_DENYLIST) is not available, e.g. on a future remote runner.
+#
+# It MUST NOT contain private literals (client names, system codes, internal hosts, vendor
+# internals): the full gate with the private denylist scans this file too. It only carries
+# generic shapes that the built-in rules of check_sanitization.py do not cover.
+#
+# Running with this file is a weaker check than running with the private denylist; ci.sh says so
+# in its output.
+re:\b(?:cliente|customer)[-_ ]?(?:real|prod)\b
+re:\bsk-(?:live|prod)-[A-Za-z0-9]{16,}\b
+re:\bxox[baprs]-[A-Za-z0-9-]{10,}\b
+re:\bAKIA[0-9A-Z]{16}\b
+re:-----BEGIN (?:OPENSSH|EC|DSA) PRIVATE KEY-----

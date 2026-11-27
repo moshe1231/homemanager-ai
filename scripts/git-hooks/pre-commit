@@ -1,0 +1,7 @@
+#!/bin/sh
+# hermes-homemanager pre-commit hook: blocks commits that fail the sanitization gate.
+# Install (local only): ln -sf ../../scripts/git-hooks/pre-commit .git/hooks/pre-commit
+ROOT=$(git rev-parse --show-toplevel) || exit 2
+: "${HHM_PRIVATE_DENYLIST:=$ROOT/scripts/sanitization-ci-denylist.txt}"
+export HHM_PRIVATE_DENYLIST
+exec python3 "$ROOT/scripts/check_sanitization.py"

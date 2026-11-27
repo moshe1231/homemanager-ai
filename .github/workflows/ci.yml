@@ -1,0 +1,58 @@
+# CI workflow for hermes-homemanager.
+#
+# STATUS: defined and versioned, NOT executed. There is no authorized remote repository yet
+# (ROADMAP §5.6). Do not enable it without the maintainer's authorization recorded in
+# PROJECT_STATUS.md. It mirrors scripts/ci.sh steps 1-6; the Hermes contract job
+# (scripts/hermes_contract.sh) is intentionally absent until a hermetic Hermes image exists.
+#
+# No secrets are used. The private denylist is never available to a remote runner, so the
+# sanitization step runs with the public CI denylist only (weaker check, reported as such).
+name: ci
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955  # v4.3.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Fetch pinned gitleaks
+        run: |
+          read -r _ ver asset asset_sha bin_sha < <(grep '^gitleaks ' scripts/tools.lock)
+          mkdir -p ".tools/gitleaks-$ver"
+          curl -sSfL -o /tmp/gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v$ver/$asset"
+          echo "$asset_sha  /tmp/gl.tgz" | sha256sum -c -
+          tar -xzf /tmp/gl.tgz -C ".tools/gitleaks-$ver" gitleaks
+          echo "$bin_sha  .tools/gitleaks-$ver/gitleaks" | sha256sum -c -
+      - name: Local CI
+        env:
+          HHM_PRIVATE_DENYLIST: ""
+        run: scripts/ci.sh --py "${{ matrix.python }}"
+      - name: Upload CI artefacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: ci-${{ matrix.python }}
+          path: |
+            .ci-artifacts/summary.txt
+            .ci-artifacts/runtime-*.txt
+            .ci-artifacts/coverage-*.txt
+            .ci-artifacts/coverage-*.json
+            .ci-artifacts/pytest-*.xml
+            .ci-artifacts/contract-vectors-*.json
+          retention-days: 7

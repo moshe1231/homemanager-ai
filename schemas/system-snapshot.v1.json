@@ -1,0 +1,178 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "action_code": {
+          "pattern": "^[A-Z0-9][A-Z0-9_.;:-]{0,63}$",
+          "title": "Action Code",
+          "type": "string"
+        },
+        "device_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "environment_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Environment Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id",
+        "action_code",
+        "environment_id"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "ActionList": {
+      "additionalProperties": false,
+      "description": "Ordered list of actions bound to one key event. A write replaces the whole list.",
+      "properties": {
+        "actions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Actions",
+          "type": "array"
+        }
+      },
+      "title": "ActionList",
+      "type": "object"
+    },
+    "KeyEvent": {
+      "additionalProperties": false,
+      "description": "One programmable position: (module input, click|hold). The unit of a write.",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/KeyEventKind"
+        },
+        "input_index": {
+          "title": "Input Index",
+          "type": "integer"
+        },
+        "module_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Module Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "module_id",
+        "input_index",
+        "event"
+      ],
+      "title": "KeyEvent",
+      "type": "object"
+    },
+    "KeyEventKind": {
+      "enum": [
+        "click",
+        "hold"
+      ],
+      "title": "KeyEventKind",
+      "type": "string"
+    },
+    "KeyEventState": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "$ref": "#/$defs/ActionList"
+        },
+        "key_event": {
+          "$ref": "#/$defs/KeyEvent"
+        }
+      },
+      "required": [
+        "key_event",
+        "actions"
+      ],
+      "title": "KeyEventState",
+      "type": "object"
+    },
+    "SystemIdentity": {
+      "additionalProperties": false,
+      "description": "Everything that identifies a target system. A friendly name is never enough (T-09).",
+      "properties": {
+        "integrator_account": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Integrator Account"
+        },
+        "interface_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Interface Version",
+          "type": "string"
+        },
+        "login": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Login",
+          "type": "string"
+        },
+        "origin": {
+          "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:[0-9]{1,5})?$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "system_code": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "System Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system_code",
+        "login",
+        "origin",
+        "interface_version"
+      ],
+      "title": "SystemIdentity",
+      "type": "object"
+    }
+  },
+  "$id": "hhm:system-snapshot/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "State of every key event of one system at one moment.\n\nThe digest covers the system identity and the states only, not ``taken_at``, so two\nsnapshots of an unchanged system have the same digest.",
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "states": {
+      "items": {
+        "$ref": "#/$defs/KeyEventState"
+      },
+      "title": "States",
+      "type": "array"
+    },
+    "system": {
+      "$ref": "#/$defs/SystemIdentity"
+    },
+    "taken_at": {
+      "title": "Taken At",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "system",
+    "taken_at",
+    "states"
+  ],
+  "title": "SystemSnapshot",
+  "type": "object"
+}

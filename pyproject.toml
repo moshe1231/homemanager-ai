@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hermes-homemanager"
+version = "0.0.1.dev0"
+description = "Secure Hermes Agent integration for Home Manager automation systems (pre-release, not for production use)."
+readme = "README.md"
+requires-python = ">=3.11"
+# License intentionally not declared yet: ADR-0012 is still a proposal (BL-003 / BL-112).
+authors = [{ name = "hermes-homemanager contributors" }]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Private :: Do Not Upload",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pydantic>=2.8,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "bandit>=1.7.9",
+    "pip-audit>=2.7",
+    "pip-licenses>=5",
+    "hatchling>=1.25",  # build backend, pinned with hashes for --no-build-isolation installs
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hermes_homemanager"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/hermes_homemanager", "README.md", "pyproject.toml"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = [".tools", ".venv-*", "spikes/**/hermes_home"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "A", "C4", "SIM", "RUF", "PT", "PL"]
+# PLR0911/PLR0912: the policy and canonicalization functions are deliberately written as flat lists of
+# explicit, auditable decisions; their complexity is controlled by branch coverage and security review.
+ignore = ["PLR2004", "PLR0913", "S101", "PLR0911", "PLR0912"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR", "PLC0415", "PT018", "PT006", "PT007", "SLF001", "B023", "PLW0108"]
+"spikes/**" = ["S", "PLR", "PLC0415", "BLE001"]
+"scripts/**" = ["S603", "S607", "PLR", "BLE001", "C901", "PLC0415"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+plugins = ["pydantic.mypy"]
+files = ["src/hermes_homemanager"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "security: security-relevant test case (IDs in docs/TESTING.md)",
+    "hermes: requires the Hermes Agent harness (container, temporary HERMES_HOME)",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["hermes_homemanager"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv-312", ".venv-314", ".tools", "spikes"]

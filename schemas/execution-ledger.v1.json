@@ -1,0 +1,140 @@
+{
+  "$defs": {
+    "LedgerEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "default": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "complement_after_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Complement After Digest"
+        },
+        "complement_before_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Complement Before Digest"
+        },
+        "fencing_token": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fencing Token"
+        },
+        "op_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Op Id",
+          "type": "string"
+        },
+        "read_after_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Read After Digest"
+        },
+        "read_before_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Read Before Digest"
+        },
+        "status": {
+          "$ref": "#/$defs/OperationStatus",
+          "default": "PENDING"
+        }
+      },
+      "required": [
+        "op_id"
+      ],
+      "title": "LedgerEntry",
+      "type": "object"
+    },
+    "OperationStatus": {
+      "enum": [
+        "PENDING",
+        "IN_PROGRESS",
+        "OK",
+        "JA_CONFORME",
+        "ISOLADA_ESTADO_DIVERGENTE",
+        "FALHA_PERSISTENCIA",
+        "ERRO"
+      ],
+      "title": "OperationStatus",
+      "type": "string"
+    }
+  },
+  "$id": "hhm:execution-ledger/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approval_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Approval Id",
+      "type": "string"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/LedgerEntry"
+      },
+      "title": "Entries",
+      "type": "array"
+    },
+    "execution_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Execution Id",
+      "type": "string"
+    },
+    "plan_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Plan Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "execution_id",
+    "plan_hash",
+    "approval_id",
+    "entries"
+  ],
+  "title": "ExecutionLedger",
+  "type": "object"
+}

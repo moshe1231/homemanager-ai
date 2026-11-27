@@ -1,0 +1,233 @@
+{
+  "$defs": {
+    "Device": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_actions": {
+          "items": {
+            "pattern": "^[A-Z0-9][A-Z0-9_.;:-]{0,63}$",
+            "type": "string"
+          },
+          "title": "Allowed Actions",
+          "type": "array"
+        },
+        "device_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "environment_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Environment Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/DeviceType"
+        }
+      },
+      "required": [
+        "device_id",
+        "name",
+        "type",
+        "environment_id",
+        "allowed_actions"
+      ],
+      "title": "Device",
+      "type": "object"
+    },
+    "DeviceType": {
+      "enum": [
+        "relay",
+        "dimmer",
+        "shade",
+        "climate_ir",
+        "video_ir",
+        "audio_zone",
+        "other"
+      ],
+      "title": "DeviceType",
+      "type": "string"
+    },
+    "Environment": {
+      "additionalProperties": false,
+      "properties": {
+        "environment_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Environment Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "environment_id",
+        "name"
+      ],
+      "title": "Environment",
+      "type": "object"
+    },
+    "InputType": {
+      "enum": [
+        "pushbutton",
+        "switch",
+        "sensor",
+        "disabled"
+      ],
+      "title": "InputType",
+      "type": "string"
+    },
+    "Module": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Family",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/ModuleInput"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "module_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Module Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "outputs": {
+          "default": 0,
+          "title": "Outputs",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "module_id",
+        "family",
+        "name",
+        "inputs"
+      ],
+      "title": "Module",
+      "type": "object"
+    },
+    "ModuleInput": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "input_type": {
+          "$ref": "#/$defs/InputType"
+        }
+      },
+      "required": [
+        "index",
+        "input_type"
+      ],
+      "title": "ModuleInput",
+      "type": "object"
+    },
+    "SystemIdentity": {
+      "additionalProperties": false,
+      "description": "Everything that identifies a target system. A friendly name is never enough (T-09).",
+      "properties": {
+        "integrator_account": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Integrator Account"
+        },
+        "interface_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Interface Version",
+          "type": "string"
+        },
+        "login": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Login",
+          "type": "string"
+        },
+        "origin": {
+          "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:[0-9]{1,5})?$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "system_code": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "System Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system_code",
+        "login",
+        "origin",
+        "interface_version"
+      ],
+      "title": "SystemIdentity",
+      "type": "object"
+    }
+  },
+  "$id": "hhm:system-inventory/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "devices": {
+      "items": {
+        "$ref": "#/$defs/Device"
+      },
+      "title": "Devices",
+      "type": "array"
+    },
+    "environments": {
+      "items": {
+        "$ref": "#/$defs/Environment"
+      },
+      "title": "Environments",
+      "type": "array"
+    },
+    "modules": {
+      "items": {
+        "$ref": "#/$defs/Module"
+      },
+      "title": "Modules",
+      "type": "array"
+    },
+    "system": {
+      "$ref": "#/$defs/SystemIdentity"
+    }
+  },
+  "required": [
+    "system",
+    "environments",
+    "modules",
+    "devices"
+  ],
+  "title": "SystemInventory",
+  "type": "object"
+}

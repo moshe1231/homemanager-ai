@@ -1,0 +1,321 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "action_code": {
+          "pattern": "^[A-Z0-9][A-Z0-9_.;:-]{0,63}$",
+          "title": "Action Code",
+          "type": "string"
+        },
+        "device_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "environment_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Environment Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id",
+        "action_code",
+        "environment_id"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "ActionList": {
+      "additionalProperties": false,
+      "description": "Ordered list of actions bound to one key event. A write replaces the whole list.",
+      "properties": {
+        "actions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Actions",
+          "type": "array"
+        }
+      },
+      "title": "ActionList",
+      "type": "object"
+    },
+    "EffectClass": {
+      "enum": [
+        "READ",
+        "CONFIG_WRITE",
+        "REGISTRY_WRITE",
+        "ACTUATE",
+        "SYSTEM_CRITICAL",
+        "COMMERCIAL",
+        "UNKNOWN"
+      ],
+      "title": "EffectClass",
+      "type": "string"
+    },
+    "Exclusion": {
+      "additionalProperties": false,
+      "description": "A key event deliberately left untouched (field pending, temporary, decision missing).",
+      "properties": {
+        "key_event": {
+          "$ref": "#/$defs/KeyEvent"
+        },
+        "reason": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key_event",
+        "reason"
+      ],
+      "title": "Exclusion",
+      "type": "object"
+    },
+    "KeyEvent": {
+      "additionalProperties": false,
+      "description": "One programmable position: (module input, click|hold). The unit of a write.",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/KeyEventKind"
+        },
+        "input_index": {
+          "title": "Input Index",
+          "type": "integer"
+        },
+        "module_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Module Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "module_id",
+        "input_index",
+        "event"
+      ],
+      "title": "KeyEvent",
+      "type": "object"
+    },
+    "KeyEventKind": {
+      "enum": [
+        "click",
+        "hold"
+      ],
+      "title": "KeyEventKind",
+      "type": "string"
+    },
+    "Level": {
+      "description": "Permission levels. L1 includes L0; L2, L3 and L4 are independent grants that each also need L1.",
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "Operation": {
+      "additionalProperties": false,
+      "properties": {
+        "effect_class": {
+          "$ref": "#/$defs/EffectClass"
+        },
+        "expected_before": {
+          "$ref": "#/$defs/ActionList"
+        },
+        "intended": {
+          "$ref": "#/$defs/ActionList"
+        },
+        "justification": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Justification"
+        },
+        "key_event": {
+          "$ref": "#/$defs/KeyEvent"
+        },
+        "kind": {
+          "$ref": "#/$defs/OperationKind"
+        },
+        "lot": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Lot",
+          "type": "string"
+        },
+        "op_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Op Id",
+          "type": "string"
+        },
+        "operation": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Operation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op_id",
+        "operation",
+        "effect_class",
+        "kind",
+        "key_event",
+        "expected_before",
+        "intended",
+        "lot"
+      ],
+      "title": "Operation",
+      "type": "object"
+    },
+    "OperationKind": {
+      "enum": [
+        "CREATE",
+        "REPLACE",
+        "REMOVE"
+      ],
+      "title": "OperationKind",
+      "type": "string"
+    },
+    "SystemIdentity": {
+      "additionalProperties": false,
+      "description": "Everything that identifies a target system. A friendly name is never enough (T-09).",
+      "properties": {
+        "integrator_account": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Integrator Account"
+        },
+        "interface_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Interface Version",
+          "type": "string"
+        },
+        "login": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Login",
+          "type": "string"
+        },
+        "origin": {
+          "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:[0-9]{1,5})?$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "system_code": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "System Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system_code",
+        "login",
+        "origin",
+        "interface_version"
+      ],
+      "title": "SystemIdentity",
+      "type": "object"
+    }
+  },
+  "$id": "hhm:programming-plan/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "created_by": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Created By",
+      "type": "string"
+    },
+    "exclusions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Exclusion"
+      },
+      "title": "Exclusions",
+      "type": "array"
+    },
+    "level": {
+      "$ref": "#/$defs/Level"
+    },
+    "lots": {
+      "items": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Lots",
+      "type": "array"
+    },
+    "operations": {
+      "items": {
+        "$ref": "#/$defs/Operation"
+      },
+      "title": "Operations",
+      "type": "array"
+    },
+    "pilot_op_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Pilot Op Id",
+      "type": "string"
+    },
+    "plan_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "reference_snapshot_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Reference Snapshot Digest",
+      "type": "string"
+    },
+    "requested_validity_s": {
+      "default": 1800,
+      "title": "Requested Validity S",
+      "type": "integer"
+    },
+    "schema_version": {
+      "default": 1,
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "target": {
+      "$ref": "#/$defs/SystemIdentity"
+    }
+  },
+  "required": [
+    "plan_id",
+    "target",
+    "level",
+    "reference_snapshot_digest",
+    "operations",
+    "lots",
+    "pilot_op_id",
+    "created_by"
+  ],
+  "title": "ProgrammingPlan",
+  "type": "object"
+}

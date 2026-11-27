@@ -1,0 +1,14 @@
+keypad_id,model,button,environment,module_id,input_index,source,note
+KP-B1,4-keys,1,Sala,mod-b01,1,projeto-sintetico,
+KP-B1,4-keys,2,Sala,mod-b01,2,projeto-sintetico,
+KP-B1,4-keys,3,Sala,mod-b01,3,projeto-sintetico,
+KP-B1,4-keys,4,Sala,mod-b01,4,projeto-sintetico,
+KP-B2,4-keys,1,Escritorio,mod-b01,5,projeto-sintetico,
+KP-B2,4-keys,2,Escritorio,mod-b01,6,projeto-sintetico,
+KP-B2,4-keys,3,Escritorio,mod-b01,7,projeto-sintetico,
+KP-B2,4-keys,4,Escritorio,mod-b01,8,projeto-sintetico,
+KP-B3,4-keys,1,Suite B,mod-b02,1,projeto-sintetico,
+KP-B3,4-keys,2,Suite B,mod-b02,2,projeto-sintetico,
+KP-B3,4-keys,3,Suite B,mod-b02,3,projeto-sintetico,
+KP-B3,4-keys,4,Suite B,mod-b02,4,projeto-sintetico,
+KP-B9,6-keys,1,Area,,,projeto-sintetico,E7 teclado sem ligacao informada

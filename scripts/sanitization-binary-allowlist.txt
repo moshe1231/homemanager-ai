@@ -1,0 +1,3 @@
+# Binary files allowed in the repository after manual review.
+# One entry per line: "<sha256>  <path>  <reviewer>  <date>  <reason>".
+# Binary files whose sha256 is not listed here fail the sanitization gate.

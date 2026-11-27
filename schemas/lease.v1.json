@@ -1,0 +1,33 @@
+{
+  "$id": "hhm:lease/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expires_at": {
+      "title": "Expires At",
+      "type": "integer"
+    },
+    "fencing_token": {
+      "title": "Fencing Token",
+      "type": "integer"
+    },
+    "owner": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Owner",
+      "type": "string"
+    },
+    "system_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "System Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "system_digest",
+    "owner",
+    "fencing_token",
+    "expires_at"
+  ],
+  "title": "Lease",
+  "type": "object"
+}
