@@ -19,6 +19,10 @@ Entrega funcional privada: CLI independente, planejador sintético sem escrita, 
 
 Revisão técnica do primeiro candidato: corrigidos o limite de confiança dos ancestrais do instalador, lista de arquivos do wheel, fonte offline, recibo inicial, aliases de perfil, descoberta do Codex e tratamento de intenções já conformes ou parcialmente pendentes. A [matriz de qualificação](docs/COMPATIBILIDADE-V0.md) separa descoberta nativa, execução direta e inferência. Por decisão do mantenedor, a demonstração conduzida pelo modelo permanece pendente, sem reutilizar contas existentes. O PR privado nº 2 mantém o gate aberto.
 
+Gate de aceitação V0 — candidato funcional `e5f1804f3e2409ed20b0f80225784ecadd729c23`, PR nº 2 ainda em rascunho. A CLI foi exercitada em Debian limpo sem rede. A descoberta da skill entregue pelo instalador foi confirmada em Codex CLI, Claude Code e Hermes local. A revisão independente das correções não encontrou bloqueadores para consulta e planejamento sintéticos no Linux. A matriz indica exatamente o que cada ensaio comprova; não houve tarefa conduzida por modelo.
+
+Nesse candidato, CI local e hospedada aprovaram Python 3.12 e 3.14; o job hospedado de composição também passou. Por runtime: 699 testes, incluindo os 96 do scanner; mais 23 contratos Hermes na verificação separada, totalizando 722 casos distintos. Cobertura do pacote: 1.662/1.674 linhas e 518/528 ramos. No recorte da fundação: 1.166/1.166 linhas e 315/316 ramos; Policy Engine 64/64 ramos. Sanitização local com os dois dicionários e Gitleaks sobre árvore e histórico sem novos achados. Os logs brutos não são distribuídos. Para retomar, comparar o HEAD do PR com este candidato antes de atribuir resultados, consultar a matriz e o roteiro M5; não iniciar V1.
+
 Pendências: aceite humano do candidato,
 AGENTS protegido (ausente nesta exportação, sem arquivo substituto de instruções), BL-112,
 BL-113, LEGAL-01, LAB-01, BL-010/R2-O1 e dependências da SP02 conforme BACKLOG/ROADMAP.

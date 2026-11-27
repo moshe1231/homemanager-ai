@@ -149,3 +149,47 @@ Sem `PREVIEW_TEST_WHEELHOUSE`, o teste de empacotamento real é pulado; isso **n
 ## Mac M5: roteiro manual futuro, não homologado
 
 Não usar a máquina ou conta pessoal para a primeira prova. Em uma conta de teste nova no Mac M5, sem iCloud/chaveiro importado, agent homes ou credenciais, registrar `sw_vers`, `uname -m`, `sysctl -n machdep.cpu.brand_string`, `python3.12 -VV` (ou 3.14) e revisão do checkout. Exigir `arm64` nativo; não misturar Rosetta/wheels x86. Repetir **no Mac**, em Bash e com caminho físico (`pwd -P`), os blocos Linux de preparo, aquisição de wheels, instalação offline, seleção, `cmp`, `doctor`, `report`, atualização/recuperação/desinstalação e suíte automatizada. Repetir a instalação com prefixos novos para `standalone`, `codex`, `claude` e `hermes`. Para a prova offline, desabilitar a rede após obter as dependências. Registrar falta de wheel compatível, diferenças de permissões, `flock`, links ou descoberta como falhas/pendências: não afrouxar as guardas, não usar `sudo` nem perfis existentes. Homologação por versão de agente exige a prova nativa separada acima. Este roteiro não constitui evidência de execução no macOS.
+
+### Primeira passagem standalone no M5
+
+Na conta descartável acima, abra `/bin/bash` na raiz de uma cópia privada confiável da revisão indicada em `PROJECT_STATUS.md`. O bloco usa Python 3.12 arm64; não instala Python nem um agente. Se qualquer verificação falhar, guarde a mensagem e pare. Não altere ACLs do Mac para fazer o teste passar.
+
+```bash
+set -euo pipefail
+umask 077
+REPO=$(pwd -P)
+PY=$(command -v python3.12)
+sw_vers; uname -m; sysctl -n machdep.cpu.brand_string; "$PY" -VV
+test "$(uname -m)" = arm64
+"$PY" -IB -c 'import platform, sys; assert platform.machine() == "arm64" and sys.version_info[:2] == (3, 12)'
+LAB=$(mktemp -d "$HOME/hm-v0-m5.XXXXXXXX")
+P="$LAB/install"
+mkdir -m 700 "$LAB/home" "$LAB/tmp" "$LAB/wheels"
+clean() { env -i HOME="$LAB/home" TMPDIR="$LAB/tmp" PATH="$PATH" PIP_CONFIG_FILE=/dev/null PIP_NO_INPUT=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 "$@"; }
+installer() { clean "$PY" -IB "$REPO/scripts/install_preview.py" "$@"; }
+installer detect
+installer requirements > "$LAB/pins.txt"
+clean "$PY" -IB -m venv "$LAB/fetch"
+clean "$LAB/fetch/bin/python" -IB -m pip download --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r "$LAB/pins.txt" -d "$LAB/wheels"
+```
+
+Desative agora a rede da conta/máquina de teste. No mesmo Bash:
+
+```bash
+installer install --prefix "$P" --agent standalone --wheelhouse "$LAB/wheels" --dry-run
+test ! -e "$P"
+installer install --prefix "$P" --agent standalone --wheelhouse "$LAB/wheels" --apply
+CLI="$P/current/bin/homemanager-ai"
+clean "$CLI" doctor --json
+clean "$CLI" inventory --project system-a --json > "$LAB/inventory.json"
+clean "$CLI" analyze; clean "$CLI" plan; clean "$CLI" diff; clean "$CLI" hash
+clean "$CLI" export | clean "$CLI" validate --plan - --json
+clean "$CLI" report
+installer update --prefix "$P" --wheelhouse "$LAB/wheels" --apply
+installer recover --prefix "$P" --dry-run
+installer uninstall --prefix "$P" --dry-run
+installer uninstall --prefix "$P" --apply
+test ! -e "$CLI"
+```
+
+Conferir `SIMULADOR`, `valid: true` na revalidação, 2 operações previstas, 64 eventos preservados, zero efeitos físicos e o mesmo hash da demonstração Linux. Um resultado diferente é uma divergência a investigar, não motivo para alterar a fixture. Mesmo se tudo passar, isso demonstra apenas a CLI nesse Mac e runtime. Para verificar descoberta dos adaptadores, use novos prefixos e as instruções da seção de seleção, sem importar perfis nem abrir uma sessão de modelo.

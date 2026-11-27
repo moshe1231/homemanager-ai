@@ -13,6 +13,19 @@
 
 Nas três configurações isoladas do checkpoint, as nove consultas diretas à CLI mais a revalidação do export produziram saídas idênticas. Foram **zero** chamadas de ferramenta selecionadas por um modelo. Por decisão do mantenedor, a inferência fica pendente: não reutilizar contas, perfis ou sessões existentes para preencher a matriz.
 
+## Resultado após as correções — Linux x86_64
+
+Candidato de código: `e5f1804f3e2409ed20b0f80225784ecadd729c23`. Instalação a partir do arquivo Git dessa revisão, sem rede e sem substituir adaptadores. O instalador criou três links de diretório para um único `SKILL.md` regular. Estes resultados atualizam, sem apagar, o ensaio inicial acima.
+
+| Superfície | Evidência no candidato corrigido | O que não foi exercitado |
+| --- | --- | --- |
+| CLI independente | Em Debian Bookworm limpo e sem rede, como usuário comum: diagnóstico, inventário, análise, plano, diferenças, hash, exportação, revalidação e relatório. Atualização sem mudanças e desinstalação verificadas. | Nenhuma operação real ou de execução. |
+| Codex CLI 0.172.0 | Em home novo, `skills/list` encontrou a skill que o instalador entregou: escopo `repo`, habilitada, sem erros de skill. | Seleção da skill, interpretação e chamada da CLI pelo modelo. |
+| Claude Code 2.1.311 | Na inicialização por stream JSON, a skill foi registrada com a descrição da revisão e o marcador de projeto. Nenhuma mensagem de usuário foi enviada. | Invocação do comando ou resposta do modelo. |
+| Hermes local 0.21.5+4775.g3ebbaf5 | A listagem nativa encontrou uma skill habilitada; `skill_view` retornou `available` com conteúdo idêntico à fonte. O aviso sobre o destino do link foi preservado. | Tarefa conduzida por modelo ou operação contínua em VPS. |
+
+Nos três ambientes isolados, as nove operações da CLI mais a revalidação do export tiveram código de saída zero e stdout idêntico **por comando nesta revisão**. A demonstração propôs duas operações e preservou 64 eventos, sem efeito físico. Os comandos foram iniciados pelo ensaio, não por agentes. A inferência continua pendente nos três clientes. Execução local da CLI não torna offline a inferência de um provedor escolhido pelo integrador.
+
 ## Matriz de alcance
 
 As 40 combinações estudadas no realinhamento são 8 superfícies × 5 ambientes do operador, não quarenta homologações. Linux local, Linux no WSL2 e Hermes hospedado para um operador remoto não são a mesma configuração. A orientação para executar o ensaio Apple Silicon está em [INSTALL-PREVIEW](INSTALL-PREVIEW.md).
