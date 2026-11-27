@@ -60,7 +60,8 @@ fi
 
 # ---- 1. sanitization ---------------------------------------------------------------------
 step "1. sanitization gate (--all, --history)"
-if [[ -n "${HHM_PRIVATE_DENYLIST:-}" && -f "${HHM_PRIVATE_DENYLIST}" ]]; then
+if [[ -n "${HHM_PRIVATE_DENYLIST:-}" ]]; then
+  [[ -f "$HHM_PRIVATE_DENYLIST" && -r "$HHM_PRIVATE_DENYLIST" ]] || fail "explicit private denylist unavailable"
   DENY_MODE="private"
 else
   export HHM_PRIVATE_DENYLIST="$ROOT/scripts/sanitization-ci-denylist.txt"

@@ -13,7 +13,9 @@ CP22 — O mantenedor aceitou a [ADR-0015](docs/adr/0015-nucleo-compartilhado-lo
 
 Somente consulta, engenharia de plano, diferenças previstas e relatório sintéticos estão autorizados. Sem autorização de merge, publicação, V1 ou acesso real. PR documental contra main, PR funcional dependente contra a branch documental. Qualificar CLI, instalação e agente separadamente. AGENTS requer interação protegida, nunca arquivo substituto.
 
-Pendências: política local e futura CI por PR (main sem proteção do servidor), revisores reais,
+Controles CP22: hooks de commit e push, CI por PR, sem proteção obrigatória de main no servidor. A escrita protegida de AGENTS expirou sem consentimento; rascunho preservado fora do Git, sem repetição nem substituto.
+
+Pendências: revisão do candidato,
 AGENTS protegido (ausente nesta exportação, sem arquivo substituto de instruções), BL-112,
 BL-113, LEGAL-01, LAB-01, BL-010/R2-O1 e dependências da SP02 conforme BACKLOG/ROADMAP.
 A abertura de nova sessão no Orca é coordenação interna, não requisito de instalação do produto.

@@ -103,7 +103,9 @@ não editável em `site-packages`. `CI_REQUIRE_CLEAN_HEAD=1` exige uma revisão 
 O pip-audit envia ao serviço público só os nomes e as versões dos pacotes do lockfile. Nenhum conteúdo do projeto
 sai da máquina. "Sem achados novos" no histórico **não** significa que o histórico está apto à publicação (BL-804).
 
-O workflow `.github/workflows/ci.yml` é manual. No primeiro push privado, os jobs dos dois runtimes passaram no HEAD qualificado; o contrato Hermes foi executado localmente, não pelo workflow. Gatilho por PR e obrigatoriedade no servidor são controles distintos, ainda não habilitados.
+Desde o CP22 o workflow aceita PRs e execução manual, usa o SHA exato da fonte, runner hospedado sem segredos corporativos e não envia artefatos. Para cada PR, conferir a base e comparar `headRefOid` com o SHA da execução verde. Em PRs empilhados, testar novamente depois de mudar a base. Sem obrigatoriedade no servidor, isso é um procedimento humano, não garantia contra bypass.
+
+No checkout do mantenedor, instalar o hook versionado `scripts/git-hooks/pre-push` em `.git/hooks/pre-push` (link relativo, sem sobrescrever hook existente). Fixar o destino validado com `git config --local homemanager.privateRepository DONO/REPO` (substituir pelo repositório privado autorizado, não inferir de um push). O hook exige `gh` no PATH e lê somente metadados do repositório. Sem confirmação positiva de privado não há push. Não instalar hooks Git nem `gh` como requisito do produto. Antes de enviar, executar scanner da árvore/histórico e Gitleaks, revisar conteúdo e abrir PR; não usar `--no-verify`, push em main, force-push ou aprovação humana simulada. Sem CODEOWNERS fictício. Sem merge automático.
 
 ## 6. Contrato com o Hermes (BL-105/BL-106)
 
