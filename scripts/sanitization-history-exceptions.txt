@@ -1,1 +1,2 @@
-# Empty in the independent sanitized foundation. Never import private history exceptions.
+# Local history only. Never import private history exceptions.
+90d3d0dfcaaf72069c775588705f5bc522744d23 18 private-pattern False positive in CP22 status prose: software client, not a customer identifier. Exact immutable historical blob/line only.

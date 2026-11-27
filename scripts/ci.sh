@@ -62,7 +62,10 @@ fi
 step "1. sanitization gate (--all, --history)"
 if [[ -n "${HHM_PRIVATE_DENYLIST:-}" ]]; then
   [[ -f "$HHM_PRIVATE_DENYLIST" && -r "$HHM_PRIVATE_DENYLIST" ]] || fail "explicit private denylist unavailable"
-  DENY_MODE="private"
+  # The private dictionary is complementary, not a superset of the public rules.
+  HHM_PRIVATE_DENYLIST="$ROOT/scripts/sanitization-ci-denylist.txt" python3 scripts/check_sanitization.py --all || fail "public tree sanitization"
+  HHM_PRIVATE_DENYLIST="$ROOT/scripts/sanitization-ci-denylist.txt" python3 scripts/check_sanitization.py --history || fail "public history sanitization"
+  DENY_MODE="private + ci-public"
 else
   export HHM_PRIVATE_DENYLIST="$ROOT/scripts/sanitization-ci-denylist.txt"
   DENY_MODE="ci-public (weaker: private literals NOT checked)"
