@@ -3,6 +3,8 @@
 > SP01 encerrada/Gate B aprovado; SP02 não autorizada. Apenas núcleo/simulador/CI/harness implementados.
 > Broker, sistemas reais, executor e superfícies de produto continuam planejados. LEGAL-01/LAB-01/BL-112 abertas.
 
+O texto abaixo registra a visão e os critérios do roteiro anterior, não uma exigência de instalar Hermes no HomeManager AI. A [ADR-0015 aceita](adr/0015-nucleo-compartilhado-local-first.md) antecipa uma prévia local independente de agente. Ela não reclassifica o MVP-P nem autoriza distribuição.
+
 ## 1. Visão
 
 Permitir que integradores e técnicos de automação façam engenharia, programação, administração, manutenção e

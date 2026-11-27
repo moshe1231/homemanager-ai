@@ -1,7 +1,10 @@
-# hermes-homemanager
+# HomeManager AI
 
-Fundação de uma integração independente entre Hermes Agent e sistemas Home Manager.
-Não afiliado ao fabricante nem à Nous Research. Pré-release, sem uso em produção.
+Integração comunitária independente para profissionais de automação residencial utilizarem IA na engenharia, programação, auditoria e documentação técnica de seus projetos Home Manager. Gratuita, sem SaaS, sem afiliação, patrocínio, certificação ou aprovação do fabricante. Objetivo: código aberto após decisão de licença e autorização de distribuição. Hoje: repositório privado, pré-release, somente a fundação sintética qualificada.
+
+English: An independent community AI integration for Home Manager professionals, designed for project engineering, programming, auditing and technical documentation across multiple AI agents. Intended for open-source distribution after licensing and authorization; not an official manufacturer product.
+
+Um núcleo, instalação local e agentes à escolha do integrador. A V0 privada de consulta e planejamento em simulador foi autorizada no CP22. Autorização não é homologação. Veja a [decisão local-first](docs/adr/0015-nucleo-compartilhado-local-first.md).
 
 ## Estado qualificado
 
@@ -38,4 +41,4 @@ Especificações planejadas preservadas em [PRODUCT](docs/PRODUCT.md),
 Nenhuma licença foi concedida nesta preparação. Apache-2.0 é candidata, não aprovada.
 BL-112 e LEGAL-01 permanecem abertas; LAB-01 exige laboratório expressamente autorizado.
 Não distribuir componentes de terceiros nem detalhes internos do fabricante sem autorização.
-Nenhum remoto, push, release ou publicação pública está autorizado por esta árvore.
+O primeiro push privado do candidato e a renomeação do mesmo repositório foram verificados. O CP22 permite branches sanitizadas e PRs privados, não push direto em main, release pública ou uso real.

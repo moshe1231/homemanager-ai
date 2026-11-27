@@ -20,4 +20,6 @@ há condição pendente.
 | [0013](0013-stack-e-ferramentas.md) | Stack e ferramentas de desenvolvimento | Aceita | — |
 | [0014](0014-aprovacao-fora-do-chat.md) | Aprovação de escrita fora do chat e do processo do agente | Aceita (decisão SP01-R1) | CHAT indisponível independentemente da configuração; resultado de BL-106; `hhm approve` com fator humano; central web com passkeys como evolução (BL-610) |
 
+[ADR-0015 — Núcleo compartilhado local-first](0015-nucleo-compartilhado-local-first.md): **Aceita no CP22**, substitui parcialmente 0002/0004 e realinha a prioridade de interfaces sem suprimir a fronteira de acesso real da ADR-0014.
+
 Modelo: Contexto · Alternativas · Decisão · Consequências. Uma ADR aceita só é alterada por outra ADR que a substitua.

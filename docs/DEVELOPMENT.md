@@ -103,7 +103,7 @@ não editável em `site-packages`. `CI_REQUIRE_CLEAN_HEAD=1` exige uma revisão 
 O pip-audit envia ao serviço público só os nomes e as versões dos pacotes do lockfile. Nenhum conteúdo do projeto
 sai da máquina. "Sem achados novos" no histórico **não** significa que o histórico está apto à publicação (BL-804).
 
-O workflow `.github/workflows/ci.yml` espelha esses passos, mas **não é executado**: não existe remoto autorizado.
+O workflow `.github/workflows/ci.yml` é manual. No primeiro push privado, os jobs dos dois runtimes passaram no HEAD qualificado; o contrato Hermes foi executado localmente, não pelo workflow. Gatilho por PR e obrigatoriedade no servidor são controles distintos, ainda não habilitados.
 
 ## 6. Contrato com o Hermes (BL-105/BL-106)
 

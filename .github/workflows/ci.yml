@@ -1,8 +1,8 @@
-# CI workflow for hermes-homemanager.
+# CI workflow for HomeManager AI.
 #
-# STATUS: defined and versioned, NOT executed. There is no authorized remote repository yet
-# (ROADMAP §5.6). Do not enable it without the maintainer's authorization recorded in
-# PROJECT_STATUS.md. It mirrors scripts/ci.sh steps 1-6; the Hermes contract job
+# Manual CI ran successfully on the private bootstrap commit (CP20). The repository
+# rename (CP21) did not change this workflow or add a pull-request trigger.
+# It mirrors scripts/ci.sh steps 1-6; the Hermes contract job
 # (scripts/hermes_contract.sh) is intentionally absent until a hermetic Hermes image exists.
 #
 # No secrets are used. The private denylist is never available to a remote runner, so the

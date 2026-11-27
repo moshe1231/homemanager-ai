@@ -1,9 +1,21 @@
 # Backlog de continuidade
 
+CP21: a tabela preserva os IDs, critérios e dependências anteriores como baseline. O primeiro push privado de BL-009 foi realizado; o mesmo repositório foi renomeado para HomeManager AI, sem envio adicional. A reordenação proposta prioriza CLI e skill compartilhadas em simulador, diagnóstico, instalação e documentação básica antes das trilhas reais. Não atribuir status concluído a tarefas planejadas; LEGAL-01, LAB-01, BL-010, BL-112 e BL-113 continuam abertas. Ver a [decisão](adr/0015-nucleo-compartilhado-local-first.md).
+
+CP22: decisão sobre 60 itens, sem apagar os critérios e dependências históricos. Antecipar uma fatia não fecha o item integral. BL-705 elimina o acoplamento dedicado, não o uso externo de Heditor.
+
+| Decisão | IDs de origem |
+| --- | --- |
+| adiar (16) | BL-010, BL-205, BL-302, BL-305, BL-407, BL-113, BL-507, BL-508, BL-601, BL-602, BL-603, BL-604, BL-701, BL-702, BL-703, BL-807 |
+| preservar (21) | LAB-01, LEGAL-01, BL-112, BL-202, BL-206, BL-207, BL-208, BL-304, BL-307, BL-405, BL-406, BL-408, BL-409, BL-503, BL-704, BL-802, BL-803, BL-804, BL-805, BL-806, BL-808 |
+| reformular (13) | BL-201, BL-203, BL-204, BL-209, BL-303, BL-404, BL-501, BL-502, BL-505, BL-509, BL-610, BL-706, BL-809 |
+| adiantar (9) | BL-301, BL-306, BL-401, BL-402, BL-403, BL-504, BL-506, BL-510, BL-801 |
+| eliminar (1) | BL-705 |
+
 78 tarefas numeradas; SP01 encerrada, SP02 não autorizada. Evidências originais e correspondência dos históricos
 ficam exclusivamente privadas. R01–R10 e N01 encerrados; R2-O1 LOW é melhoria futura sem reabrir a SP01.
 
-| ID | Item | Prio | Depende | Critério de aceitação | Estado |
+| ID | Item | Prio | Depende | Critério de aceitação | Estado na baseline anterior ao CP20 |
 | --- | --- | --- | --- | --- | --- |
 | BL-001 | Aprovação do Gate A | P0 | — | Decisão do mantenedor registrada em `PROJECT_STATUS.md` (aprovado, aprovado com ressalvas ou rejeitado) | concluído (aprovado com ressalvas A09, A12, A19 em 2026-11-26) |
 | BL-002 | Avaliar a SP00 contra os critérios A01–A22 recebidos no complemento do Gate A | P0 | — | Avaliação individual registrada em registro privado de revisão §7 | concluído (Gate A aprovado com ressalvas em 2026-11-26) |
