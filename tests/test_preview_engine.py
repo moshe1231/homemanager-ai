@@ -106,7 +106,8 @@ def demo_intent():
         (("bindings", 0, "button"), True, "INVALID_INTENT"),
         (("bindings", 0, "button"), "4", "INVALID_INTENT"),
         (("bindings", 0, "event"), "run_scene", "INVALID_INTENT"),
-        (("bindings", 0, "button"), 2, "UNRESOLVED_POSITION"),
+        (("bindings", 0, "button"), 2, "INVALID_ACTION"),  # E1 does not excuse a shade action on a light
+        (("bindings", 0, "button"), 7, "UNRESOLVED_POSITION"),
         (("bindings", 0, "actions", 0, "execute"), True, "INVALID_INTENT"),
         (("bindings", 0, "actions", 0, "device_id"), "dev-unknown", "INVALID_ACTION"),
         (("bindings", 0, "actions", 0, "action_code"), "ACTUATE", "INVALID_ACTION"),
@@ -160,6 +161,35 @@ def test_duplicate_event_is_ambiguous_even_if_one_row_is_a_noop(demo_intent):
     assert exc.value.code == "AMBIGUOUS_INTENT"
 
 
+@pytest.mark.parametrize(
+    "selector,code",
+    [
+        ({"keypad_id": "KP-MISSING"}, "UNRESOLVED_POSITION"),
+        ({"keypad_id": "KP-SUITE-A", "button": 2}, "UNRESOLVED_POSITION"),
+        ({"keypad_id": "KP-COZINHA", "button": 1}, "INVALID_ACTION"),
+    ],
+)
+def test_partial_plan_does_not_hide_bad_binding(demo_intent, selector, code):
+    from hermes_homemanager.preview import PreviewError, build_preview
+
+    e4 = {"keypad_id": "KP-COZINHA", "button": 1, "event": "hold", "actions": []}
+    bad = dict(demo_intent["bindings"][0], **selector)
+    demo_intent["bindings"].extend([e4, bad])
+    with pytest.raises(PreviewError) as exc:
+        build_preview(intent=demo_intent)
+    assert exc.value.code == code
+
+
+def test_disputed_event_equal_to_snapshot_is_still_pending(demo_intent):
+    from hermes_homemanager.preview import build_preview
+
+    row = {"keypad_id": "KP-SALA-2", "button": 1, "event": "hold", "actions": []}
+    result = build_preview(intent=dict(demo_intent, bindings=[row]))
+    assert result["plan"] is None and result["hash"] is None and result["diff"] == []
+    assert result["assessment"]["status"] == "FIELD_PENDING" and not result["assessment"]["already_conforming"]
+    assert result["assessment"]["pending"][0]["code"] == "E1"
+
+
 def test_preview_accounts_for_each_event_and_preserves_field_evidence(sim, target):
     from hermes_homemanager.domain import ProgrammingPlan
     from hermes_homemanager.preview import build_preview
@@ -184,7 +214,7 @@ def test_preview_accounts_for_each_event_and_preserves_field_evidence(sim, targe
 
 
 def test_alternative_intent_changes_only_requested_event_and_noop_is_explained(demo_intent):
-    from hermes_homemanager.preview import PreviewError, build_preview
+    from hermes_homemanager.preview import build_preview
 
     for b in demo_intent["bindings"]:
         b["actions"] = []
@@ -195,9 +225,13 @@ def test_alternative_intent_changes_only_requested_event_and_noop_is_explained(d
     assert len(result["diff"]) == 1
     ex = next(x for x in result["exclusions"] if x["key_event"] == dict(op["key_event"], event="hold"))
     assert "conforme" in ex["reason"]
-    with pytest.raises(PreviewError) as exc:
-        build_preview(intent=dict(demo_intent, bindings=demo_intent["bindings"][1:]))
-    assert exc.value.code == "NO_CHANGES"
+    noop = build_preview(intent=dict(demo_intent, bindings=demo_intent["bindings"][1:]))
+    assert noop["diff"] == [] and noop["plan"] is None and noop["hash"] is None
+    assert noop["valid"] is False and len(noop["exclusions"]) == len(noop["snapshot"]["states"]) == 66
+    assert noop["assessment"]["status"] == "NO_CHANGES" and not noop["assessment"]["pending"]
+    (confirmed,) = noop["assessment"]["already_conforming"]
+    assert confirmed["key"] == "mod-a01/4/hold" and confirmed["actions"] == []
+    assert "conforme" in noop["report"] and "mod-a01/4/hold" in noop["report"]
 
 
 @pytest.mark.parametrize("source", ["identify", "inventory", "snapshot", "incomplete_snapshot"])

@@ -58,7 +58,7 @@ Local-first não é inferência offline. Um agente local pode enviar prompts e r
 
 ## Problemas e saída segura
 
-- `INVALID_PROJECT`, `INVALID_INTENT`, `UNRESOLVED_POSITION`: confira ID completo, ligação e contrato. Não selecione um alvo aproximado. `NO_CHANGES` indica que não há plano de alteração a gerar.
+- `INVALID_PROJECT`, `INVALID_INTENT`, `UNRESOLVED_POSITION`: confira ID completo, ligação e contrato. Não selecione um alvo aproximado. `NO_CHANGES` indica que não há plano de alteração a gerar; inventário, diferenças e relatório continuam consultáveis. `FIELD_PENDING` significa intenção não resolvida, não configuração satisfeita. Em `PARTIAL_PLAN`, confira a lista de bindings pendentes: validar o plano confirma apenas as operações independentes incluídas.
 - `PLAN_MISMATCH`: o documento não corresponde à reconstrução local. Volte à intenção e gere outro export; não edite o hash. `DUPLICATE_KEY`: elimine a ambiguidade na origem.
 - Exit codes: 0 sucesso; 1 falha interna/I/O; 2 entrada ou operação recusada; 3 plano inválido ou divergente. Consulte `--json` para erro tipado, `--help` para sintaxe. Saídas normais de diagnóstico não contêm credenciais.
 - Skill ausente: confira o diretório dedicado, a seleção do instalador e o `PATH`. Se o cliente exigir login, pare e use a CLI; não copie uma sessão de outro perfil.

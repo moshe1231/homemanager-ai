@@ -39,7 +39,7 @@ from hermes_homemanager.policy import (
     PolicyRequest,
     decide,
 )
-from hermes_homemanager.preview_topology import REASONS, Topology, read_topology
+from hermes_homemanager.preview_topology import REASONS, Position, Topology, read_topology
 
 __all__ = ["PreviewError", "build_preview"]
 
@@ -47,9 +47,17 @@ __all__ = ["PreviewError", "build_preview"]
 class PreviewError(ValueError):
     """Recusa estável, sem repetir dados livres fornecidos pelo chamador."""
 
+    internal = False
+
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
+
+
+class _IntegrityError(PreviewError):
+    """The local read or compilation failed, not the submitted intent."""
+
+    internal = True
 
 
 def _json_object(value: object) -> object:
@@ -118,13 +126,21 @@ def _fits_icon(icon: str | None, kind: DeviceType, code: str) -> bool:
     }.get(icon or "", ())
 
 
-def _resolve(intent: _Intent, topology: Topology, inventory: SystemInventory) -> dict[KeyEvent, tuple[ActionList, str]]:
+@dataclass(frozen=True)
+class _Selection:
+    position: Position
+    intended: ActionList
+
+
+def _resolve(intent: _Intent, topology: Topology, inventory: SystemInventory) -> dict[KeyEvent, _Selection]:
     positions = {(p.keypad_id, p.button): p for p in topology.positions}
     rooms = {env.environment_id: env.name for env in inventory.environments}
-    resolved: dict[KeyEvent, tuple[ActionList, str]] = {}
+    resolved: dict[KeyEvent, _Selection] = {}
     for binding in intent.bindings:
         p = positions.get((binding.keypad_id, binding.button))
-        if p is None or p.issues:
+        # Only isolate a known shared-input conflict with one identifiable event.
+        # Missing, ambiguous and invalid links must not become partial successes.
+        if p is None or len(p.links) != 1 or p.issues not in ((), ("E1",), ("E4",)):
             raise PreviewError("UNRESOLVED_POSITION", "A posição não tem ligação inequívoca e válida.")
         (link,) = p.links
         key = KeyEvent(module_id=link.module_id, input_index=link.index, event=KeyEventKind(binding.event))
@@ -140,10 +156,7 @@ def _resolve(intent: _Intent, topology: Topology, inventory: SystemInventory) ->
                 or rooms[device.environment_id] != link.environment
             ):
                 raise PreviewError("INVALID_ACTION", "Dispositivo, ação ou ambiente incompatível com a posição.")
-        resolved[key] = (
-            ActionList(actions=tuple(binding.actions)),
-            f"Intenção explícita: {p.keypad_id}, botão {p.button} ({p.icon}).",
-        )
+        resolved[key] = _Selection(p, ActionList(actions=tuple(binding.actions)))
     return resolved
 
 
@@ -156,6 +169,36 @@ class _Transition:
 
     def diff(self) -> KeyEventChange:
         return KeyEventChange(key=self.key.key, before=self.before, after=self.after)
+
+
+def _assess(
+    snapshot: SystemSnapshot, desired: dict[KeyEvent, _Selection]
+) -> tuple[list[_Transition], dict[KeyEvent, str], dict[str, Any]]:
+    changes, conforming, pending = [], [], []
+    preserved = {}
+    for state in snapshot.states:  # canonical order, independent of caller order
+        key = state.key_event
+        selection = desired.get(key)
+        if selection is None:
+            continue
+        p, after = selection.position, selection.intended
+        selector = f"{p.keypad_id}, botão {p.button}"
+        row = {"key": key.key, "keypad_id": p.keypad_id, "button": p.button, "event": key.event.value}
+        if p.issues:  # field conflict takes precedence even over equality to the snapshot
+            (code,) = p.issues
+            reason = f"{key.key}: {selector} pendente ({code}); intenção não atendida."
+            pending.append({**row, "code": code, "reason": reason})
+            preserved[key] = reason
+        elif state.actions == after:
+            reason = f"{key.key}: {selector} já conforme."
+            conforming.append({**row, "actions": after.model_dump(mode="json")["actions"], "reason": reason})
+            preserved[key] = "Já conforme."
+        else:
+            changes.append(_Transition(key, state.actions, after, f"Intenção explícita: {selector} ({p.icon})."))
+    status = "PLANNED" if changes else "NO_CHANGES"
+    if pending:
+        status = "PARTIAL_PLAN" if changes else "FIELD_PENDING"
+    return changes, preserved, {"status": status, "already_conforming": conforming, "pending": pending}
 
 
 def _compile(
@@ -206,7 +249,7 @@ def _validate(
         or plan.exclusions != exclusions
         or len(plan.operations) != len(changes)
     ):
-        raise PreviewError("INVALID_PLAN", "Escopo do plano diverge do snapshot ou da intenção.")
+        raise _IntegrityError("INVALID_PLAN", "Escopo do plano diverge do snapshot ou da intenção.")
     for op, change in zip(plan.operations, changes, strict=True):
         entry = DEFAULT_CATALOG.get(op.operation)
         if (
@@ -217,11 +260,11 @@ def _validate(
             or plan.level is not entry.min_level
             or (op.key_event, op.expected_before, op.intended) != (change.key, change.before, change.after)
         ):
-            raise PreviewError("INVALID_PLAN", "Operação diverge do catálogo ou da transição prevista.")
+            raise _IntegrityError("INVALID_PLAN", "Operação diverge do catálogo ou da transição prevista.")
 
 
 def _exclusions(
-    topology: Topology, snapshot: SystemSnapshot, requested: set[KeyEvent], changed: set[KeyEvent]
+    topology: Topology, snapshot: SystemSnapshot, preserved: dict[KeyEvent, str], changed: set[KeyEvent]
 ) -> tuple[Exclusion, ...]:
     reasons = {}
     for p in topology.positions:
@@ -234,7 +277,7 @@ def _exclusions(
         k = state.key_event
         if k not in changed:
             reason = reasons.get((k.module_id, k.input_index), "Fora da topologia documentada.")
-            out.append(Exclusion(key_event=k, reason="Já conforme." if k in requested else reason))
+            out.append(Exclusion(key_event=k, reason=preserved.get(k, reason)))
     return tuple(out)
 
 
@@ -276,41 +319,61 @@ def _read(identity: SystemIdentity) -> tuple[Simulator, SystemInventory, SystemS
         req = PolicyRequest(operator_id="preview", target=identity, operation_id=operation, now=0)
         decision = decide(req, grants, config)
         if not decision.allowed or decision.effect_class is not EffectClass.READ:
-            raise PreviewError("POLICY_DENIED", "Leitura recusada pela política.")
+            raise _IntegrityError("POLICY_DENIED", "Leitura recusada pela política.")
         decisions.append(decision.model_dump(mode="json"))
 
     require_read("systems.describe")
     if sim.identify(target) != identity:
-        raise PreviewError("TARGET_MISMATCH", "Identidade observada difere do projeto.")
+        raise _IntegrityError("TARGET_MISMATCH", "Identidade observada difere do projeto.")
     require_read("inventory.read")
     inventory = sim.inventory(target)
     if inventory.system != identity:
-        raise PreviewError("TARGET_MISMATCH", "Inventário de outro sistema.")
+        raise _IntegrityError("TARGET_MISMATCH", "Inventário de outro sistema.")
     require_read("snapshot.take")
     snapshot = sim.snapshot(target)
     if snapshot.system != identity:
-        raise PreviewError("TARGET_MISMATCH", "Snapshot de outro sistema.")
+        raise _IntegrityError("TARGET_MISMATCH", "Snapshot de outro sistema.")
     if set(inventory.key_events()) != {state.key_event for state in snapshot.states}:
-        raise PreviewError("INVALID_SNAPSHOT", "Snapshot não cobre os eventos programáveis do inventário.")
+        raise _IntegrityError("INVALID_SNAPSHOT", "Snapshot não cobre os eventos programáveis do inventário.")
     return sim, inventory, snapshot, {"system_digest": AuditDigest(identity.digest).hexdigest, "decisions": decisions}
 
 
-def _report(plan: ProgrammingPlan, findings: list[dict[str, Any]]) -> str:
-    def describe(actions: ActionList) -> str:
-        return ", ".join(f"{a.device_id}: {a.action_code}" for a in actions.actions) or "sem ação"
+def _describe_operations(plan: ProgrammingPlan, inventory: SystemInventory) -> list[str]:
+    rooms = {env.environment_id: env.name for env in inventory.environments}
 
-    lines = [
-        f"Prévia sintética de system-a, sem execução. {len(plan.operations)} operações propostas; "
-        f"{len(plan.exclusions)} eventos preservados; {len(findings)} pendências de topologia/personalização."
-    ]
-    for op in plan.operations:
-        lines.append(
-            f"{op.key_event.key}: {describe(op.expected_before)} → {describe(op.intended)}. {op.justification}"
+    def describe(actions: ActionList) -> str:
+        return (
+            "; ".join(f"{a.device_id}: {a.action_code} ({rooms[a.environment_id]})" for a in actions.actions)
+            or "sem ação"
         )
+
+    descriptions = []
+    for op in plan.operations:
+        gesture = "Clique" if op.key_event.event is KeyEventKind.CLICK else "Pressão longa (segurar)"
+        descriptions.append(
+            f"{gesture} · {op.key_event.key} · {op.kind.value} — antes: {describe(op.expected_before)}; "
+            f"depois: {describe(op.intended)}. {op.justification}"
+        )
+    return descriptions
+
+
+def _report(
+    descriptions: list[str],
+    exclusions: tuple[Exclusion, ...],
+    findings: list[dict[str, Any]],
+    assessment: dict[str, Any],
+) -> str:
+    lines = [
+        f"Prévia sintética de system-a, sem execução. {len(descriptions)} operações propostas; "
+        f"{len(exclusions)} eventos preservados; {len(findings)} pendências de topologia/personalização."
+    ]
+    lines.extend(row["reason"] for row in assessment["already_conforming"])
+    lines.extend(row["reason"] for row in assessment["pending"])
+    lines.extend(descriptions)
     for code in sorted({f["code"] for f in findings}):
         affected = [f"{f['keypad_id']} botão {f['button']}" for f in findings if f["code"] == code]
         lines.append(f"{code}: {REASONS[code]} {', '.join(affected)}.")
-    lines.append("O hash identifica o plano; não é autorização.")
+    lines.append("O hash identifica o plano; não é autorização." if descriptions else "Sem plano ou hash.")
     return "\n".join(lines)
 
 
@@ -332,32 +395,30 @@ def build_preview(project: str = "system-a", intent: object = None) -> dict[str,
     sim, inventory, snapshot, audit = _read(identity)
     topology = read_topology(inventory)
     desired = _resolve(request, topology, inventory)
-    changes = []
-    for state in snapshot.states:  # canonical order from source, never caller order
-        if state.key_event in desired:
-            after, reason = desired[state.key_event]
-            if state.actions != after:
-                changes.append(_Transition(state.key_event, state.actions, after, reason))
-    if not changes:
-        raise PreviewError("NO_CHANGES", "A intenção já corresponde ao snapshot; não há plano.")
-    exclusions = _exclusions(topology, snapshot, set(desired), {c.key for c in changes})
-    plan = _compile(snapshot, changes, exclusions)
-    _validate(plan, snapshot, changes, exclusions)
+    changes, preserved, assessment = _assess(snapshot, desired)
+    exclusions = _exclusions(topology, snapshot, preserved, {c.key for c in changes})
+    plan = None
+    if changes:
+        plan = _compile(snapshot, changes, exclusions)
+        _validate(plan, snapshot, changes, exclusions)
     diff = [c.diff().model_dump(mode="json") for c in changes]
     positions, findings = _evidence(topology, snapshot)
+    descriptions = _describe_operations(plan, inventory) if plan else []
 
     return {
         "audit": audit,
         "snapshot": snapshot.model_dump(mode="json"),
         "positions": positions,
         "findings": findings,
-        "exclusions": [e.model_dump(mode="json") for e in plan.exclusions],
-        "explanations": [o.justification for o in plan.operations],
-        "report": _report(plan, findings),
-        "valid": True,
+        "assessment": assessment,
+        "exclusions": [e.model_dump(mode="json") for e in exclusions],
+        "explanations": [o.justification for o in plan.operations] if plan else [],
+        "operation_summaries": descriptions,
+        "report": _report(descriptions, exclusions, findings, assessment),
+        "valid": plan is not None,
         "physical_effects": sim.physical_effects.count,
-        "plan": plan.model_dump(mode="json"),
-        "hash": plan.plan_hash,
+        "plan": plan.model_dump(mode="json") if plan else None,
+        "hash": plan.plan_hash if plan else None,
         "diff": diff,
         "intent": request.model_dump(mode="json"),
         "inventory": inventory.model_dump(mode="json"),

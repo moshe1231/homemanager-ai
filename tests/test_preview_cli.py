@@ -30,6 +30,7 @@ def test_standalone_version_without_engine() -> None:
 
 class PreviewError(ValueError):
     code = "INVALID_INTENT"
+    internal = False
 
 
 def build_preview(project: str = "system-a", intent: object = None) -> dict[str, Any]:
@@ -44,11 +45,13 @@ def build_preview(project: str = "system-a", intent: object = None) -> dict[str,
         "intent": intent,
         "inventory": {"system": target},
         "findings": [],
+        "assessment": {"status": "PLANNED", "already_conforming": [], "pending": []},
         "plan": plan,
         "hash": sha256_hex(plan),
         "diff": [{"before": [], "after": [1]}],
         "exclusions": [],
         "explanations": ["motivo"],
+        "operation_summaries": ["operação"],
         "report": "resumo",
         "valid": True,
         "physical_effects": 0,
@@ -182,6 +185,30 @@ def test_export_round_trip_custom_intent(invoke: Invoke) -> None:
     assert json.loads(out)["valid"] is True and json.loads(out)["hash"] == exported["hash"]
 
 
+def test_existing_unambiguous_v1_export_still_replays(invoke: Invoke) -> None:
+    rc, out, err = invoke("export")
+    assert rc == 0 and not err
+    current = json.loads(out)
+    v1 = {
+        key: current[key]
+        for key in (
+            "schema_version",
+            "ok",
+            "command",
+            "mode",
+            "project",
+            "physical_effects",
+            "target",
+            "intent",
+            "plan",
+            "hash",
+        )
+    }
+    v1["export_digest"] = sha256_hex(v1)
+    rc, out, err = invoke("validate", "--plan", "-", "--json", data=json.dumps(v1).encode())
+    assert rc == 0 and not err and json.loads(out)["hash"] == current["hash"]
+
+
 @pytest.mark.usefixtures("engine")
 @pytest.mark.parametrize(
     "mutation", ["type", "forged_hash", "target", "intent", "project", "extra", "version", "hash_only"]
@@ -251,6 +278,159 @@ def test_integrated_synthetic_views_and_replay(invoke: Invoke) -> None:
 def test_validate_strict_decoder(invoke: Invoke) -> None:
     rc, out, err = invoke("validate", "--plan", "-", "--json", data=b'{"plan":{"hash":1,"hash":2}}')
     assert rc == 2 and not err and json.loads(out)["error"]["code"] == "DUPLICATE_KEY"
+
+
+@pytest.mark.parametrize("mutation", ["action", "selector", "target", "conforming", "pending", "null_intent", "list"])
+def test_semantically_invalid_export_is_not_a_decoder_error(invoke, mutation, e4):
+    rc, out, err = invoke("export")
+    assert rc == 0 and not err
+    doc = json.loads(out)
+    intent = doc["intent"]
+    if mutation == "action":
+        intent["bindings"][0]["actions"][0]["action_code"] = "UNKNOWN"
+    elif mutation == "selector":
+        intent["bindings"][0]["keypad_id"] = "KP-MISSING"
+    elif mutation == "target":
+        intent["target"]["login"] = "demo-b"
+    elif mutation == "conforming":
+        intent["bindings"] = [dict(intent["bindings"][1], actions=[])]
+    elif mutation == "pending":
+        intent["bindings"] = [e4]
+    elif mutation == "null_intent":
+        doc["intent"] = None
+    else:
+        doc = []
+    rc, out, err = invoke("validate", "--plan", "-", "--json", data=json.dumps(doc).encode())
+    assert rc == 3 and not err and json.loads(out)["error"]["code"] == "PLAN_MISMATCH"
+
+
+def test_validate_replay_internal_read_failure_not_plan_mismatch(invoke, monkeypatch):
+    from hermes_homemanager.connector import Simulator
+    from hermes_homemanager.fixtures import synthetic_identity
+
+    rc, doc, err = invoke("export")
+    assert rc == 0 and not err
+    wrong = synthetic_identity().model_copy(update={"login": "demo-b"})
+    monkeypatch.setattr(Simulator, "identify", lambda *args: wrong)
+    rc, out, err = invoke("validate", "--plan", "-", "--json", data=doc.encode())
+    assert rc == 1 and not err and not json.loads(out)["ok"]
+
+
+@pytest.mark.parametrize("command", ["plan", "report"])
+def test_human_ordered_transitions_and_rooms(invoke, fixture_intent, command):
+    click = fixture_intent["bindings"][0]
+    click["actions"].insert(0, dict(click["actions"][0], device_id="dev-a0211"))
+    rc, out, err = invoke(command, "--intent", "-", data=json.dumps(fixture_intent).encode())
+    assert rc == 0 and not err
+    (click_line,) = (s for s in out.splitlines() if "mod-a01/4/click" in s)
+    (hold_line,) = (s for s in out.splitlines() if "mod-a01/4/hold" in s)
+    assert all(s in click_line for s in ("Clique", "REPLACE", "TOGGLE", "OPEN"))
+    assert click_line.index("dev-a0104") < click_line.index("Escritorio") < click_line.index("dev-a0211")
+    assert click_line.index("dev-a0211") < click_line.index("dev-a0108") < click_line.rindex("Sala")
+    assert all(s in hold_line for s in ("Pressão longa", "CREATE", "sem ação", "STOP", "Sala"))
+    click["actions"].clear()
+    rc, out, err = invoke(command, "--intent", "-", data=json.dumps(fixture_intent).encode())
+    assert rc == 0 and not err
+    assert any(
+        all(s in line for s in ("Clique", "REMOVE", "Escritorio", "depois: sem ação")) for line in out.splitlines()
+    )
+
+
+def test_human_inventory_separates_unordered_records(invoke):
+    rc, out, err = invoke("inventory")
+    assert rc == 0 and not err
+    assert "Posições em ordem física: 20" in out and "Registros sem ordem física: 2" in out
+
+
+@pytest.fixture
+def fixture_intent(invoke: Invoke) -> dict[str, Any]:
+    rc, out, err = invoke("export")
+    assert rc == 0 and not err
+    return json.loads(out)["intent"]
+
+
+def test_conforming_observation_is_not_a_plan(invoke: Invoke, fixture_intent: dict[str, Any]) -> None:
+    hold = dict(fixture_intent["bindings"][1], actions=[])
+    data = json.dumps(dict(fixture_intent, bindings=[hold])).encode()
+    for command in ("inventory", "doctor", "analyze", "report", "diff"):
+        rc, out, err = invoke(command, "--intent", "-", "--json", data=data)
+        assert rc == 0 and not err
+        doc = json.loads(out)
+        assert doc["assessment"]["status"] == "NO_CHANGES" and doc["physical_effects"] == 0
+        assert doc["assessment"]["already_conforming"][0]["key"] == "mod-a01/4/hold"
+        if command == "diff":
+            assert doc["diff"] == []
+    for command in ("export", "plan", "hash", "validate"):
+        rc, out, err = invoke(command, "--intent", "-", "--json", data=data)
+        assert rc == 2 and not err and json.loads(out)["error"]["code"] == "NO_CHANGES"
+        assert "hash" not in json.loads(out) and "plan" not in json.loads(out)
+
+
+@pytest.fixture
+def e4() -> dict[str, Any]:
+    return {
+        "keypad_id": "KP-COZINHA",
+        "button": 1,
+        "event": "hold",
+        "actions": [{"device_id": "dev-a0109", "action_code": "LEVEL_50", "environment_id": "env-01"}],
+    }
+
+
+def test_conflict_export_covers_only_independent_work(invoke, fixture_intent, e4):
+    fixture_intent["bindings"].insert(0, e4)
+    data = json.dumps(fixture_intent).encode()
+    rc, out, err = invoke("export", "--intent", "-", data=data)
+    assert rc == 0 and not err
+    doc = json.loads(out)
+    assert doc["assessment"]["status"] == "PARTIAL_PLAN" and doc["physical_effects"] == 0
+    (pending,) = doc["assessment"]["pending"]
+    assert (pending["key"], pending["keypad_id"], pending["button"], pending["code"]) == (
+        "mod-a02/9/hold",
+        "KP-COZINHA",
+        1,
+        "E4",
+    )
+    assert doc["intent"] == fixture_intent
+    plan = doc["plan"]
+    assert [op["key_event"] for op in plan["operations"]] == [
+        {"module_id": "mod-a01", "input_index": 4, "event": event} for event in ("click", "hold")
+    ]
+    excluded = [
+        x for x in plan["exclusions"] if x["key_event"]["module_id"] == "mod-a02" and x["key_event"]["input_index"] == 9
+    ]
+    assert {x["key_event"]["event"] for x in excluded} == {"click", "hold"}
+    assert all("E4" in x["reason"] for x in excluded)
+    assert any("KP-COZINHA" in x["reason"] and "pendente" in x["reason"] for x in excluded)
+    rc, validated, err = invoke("validate", "--plan", "-", "--json", data=out.encode())
+    assert rc == 0 and not err and json.loads(validated)["assessment"] == doc["assessment"]
+    del doc["assessment"], doc["export_digest"]
+    doc["export_digest"] = sha256_hex(doc)
+    rc, denied, err = invoke("validate", "--plan", "-", "--json", data=json.dumps(doc).encode())
+    assert rc == 3 and not err and json.loads(denied)["error"]["code"] == "PLAN_MISMATCH"
+    for command in ("plan", "report"):
+        rc, human, err = invoke(command, "--intent", "-", data=data)
+        assert rc == 0 and not err and "não atendida" in human and "mod-a02/9/hold" in human
+
+
+@pytest.mark.parametrize("include_conforming", [False, True])
+def test_pending_with_no_plannable_work_is_not_conforming(invoke, fixture_intent, e4, include_conforming):
+    hold = dict(fixture_intent["bindings"][1], actions=[])
+    data = json.dumps(dict(fixture_intent, bindings=[e4, hold] if include_conforming else [e4])).encode()
+    for command in ("export", "plan", "doctor", "analyze", "report", "diff"):
+        rc, out, err = invoke(command, "--intent", "-", "--json", data=data)
+        doc = json.loads(out)
+        assert not err
+        if command in ("plan", "export"):
+            assert rc == 2 and doc["error"]["code"] == "FIELD_PENDING"
+            assert "plan" not in doc and "hash" not in doc
+        else:
+            assert rc == 0 and doc["assessment"]["status"] == "FIELD_PENDING"
+        assert len(doc["assessment"]["already_conforming"]) == int(include_conforming)
+        assert [p["key"] for p in doc["assessment"]["pending"]] == ["mod-a02/9/hold"]
+        if command == "report":
+            assert "não atendida" in doc["report"]
+        if command == "diff":
+            assert doc["diff"] == []
 
 
 def test_no_backend_is_not_a_fake_success(invoke: Invoke, monkeypatch: pytest.MonkeyPatch) -> None:

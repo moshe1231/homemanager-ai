@@ -33,7 +33,7 @@ _COMMANDS = {
     "doctor": ("Diagnóstico", ("valid",)),
     "inventory": ("Inventário", ("inventory",)),
     "analyze": ("Análise", ("findings", "explanations")),
-    "plan": ("Plano", ("plan", "hash", "exclusions", "explanations")),
+    "plan": ("Plano", ("plan", "hash", "exclusions", "explanations", "operation_summaries")),
     "validate": ("Validação", ("valid", "hash")),
     "hash": ("Hash do plano", ("hash",)),
     "diff": ("Diferenças previstas", ("diff",)),
@@ -57,10 +57,11 @@ Saída: 0 = sucesso, 1 = falha interna, 2 = entrada recusada, 3 = plano inválid
 
 
 class CliError(ValueError):
-    def __init__(self, code: str, status: int = 2) -> None:
+    def __init__(self, code: str, status: int = 2, *, assessment: dict[str, Any] | None = None) -> None:
         super().__init__(code)
         self.code = code
         self.status = status
+        self.assessment = assessment
 
 
 @dataclass(frozen=True)
@@ -131,7 +132,7 @@ def _check_tree(value: object, depth: int = 0) -> None:
         value.encode("utf-8")
 
 
-def _read_object() -> dict[str, Any]:
+def _read_object(*, exported_plan: bool = False) -> dict[str, Any]:
     try:
         raw = sys.stdin.buffer.read(MAX_INPUT_BYTES + 1)
         if len(raw) > MAX_INPUT_BYTES:
@@ -151,11 +152,13 @@ def _read_object() -> dict[str, Any]:
     except OSError:
         raise CliError("STDIN_UNAVAILABLE", 1) from None
     if not isinstance(obj, dict):
+        if exported_plan:
+            raise CliError("PLAN_MISMATCH", 3)
         raise CliError("INVALID_DOCUMENT")
     return obj
 
 
-def _build(intent: object) -> dict[str, Any]:
+def _build(intent: object, *, replay: bool) -> dict[str, Any]:
     # Lazy import keeps help/version independent of the engine; no fallback backend.
     try:
         from hermes_homemanager.preview import PreviewError, build_preview  # noqa: PLC0415
@@ -166,6 +169,10 @@ def _build(intent: object) -> dict[str, Any]:
     except PreviewError as exc:
         # Never print engine messages (which may include user-supplied values).
         code = exc.code if exc.code in _PUBLIC_ENGINE_CODES else "PREVIEW_REJECTED"
+        if exc.internal:
+            raise CliError(code, 1) from None
+        if replay:
+            raise CliError("PLAN_MISMATCH", 3) from None
         raise CliError(code) from None
 
 
@@ -190,6 +197,10 @@ def _export(preview: dict[str, Any]) -> dict[str, Any]:
         plan=plan,
         hash=preview["hash"],
     )
+    # Preserve the v1 wire format for previously exportable intents. A partial
+    # plan additionally identifies the requested bindings it cannot fulfill.
+    if preview["assessment"]["pending"]:
+        doc["assessment"] = preview["assessment"]
     # Bind even intent metadata not reflected in the plan hash. This is an unkeyed
     # checksum for consistency, not proof of origin, approval or authorization.
     doc["export_digest"] = sha256_hex(doc)
@@ -200,16 +211,21 @@ def _export(preview: dict[str, Any]) -> dict[str, Any]:
 
 
 def _result(options: Options) -> dict[str, Any]:
-    exported = _read_object() if "--plan" in options.flags else None
+    exported = _read_object(exported_plan=True) if "--plan" in options.flags else None
     if exported is not None:
-        if exported.get("project") != PROJECT or "intent" not in exported:
+        if exported.get("project") != PROJECT or not isinstance(exported.get("intent"), dict):
             raise CliError("PLAN_MISMATCH", 3)
         intent = exported["intent"]  # project and target NEVER come from stdin
     else:
         intent = _read_object() if "--intent" in options.flags else None
-    preview = _build(intent)
+    preview = _build(intent, replay=exported is not None)
     if type(preview["physical_effects"]) is not int or preview["physical_effects"] != 0:
         raise CliError("UNSAFE_PREVIEW", 1)
+    if preview["plan"] is None and options.command in {"plan", "export", "hash", "validate"}:
+        if exported is not None:
+            raise CliError("PLAN_MISMATCH", 3)
+        assessment = preview["assessment"]
+        raise CliError("FIELD_PENDING" if assessment["pending"] else "NO_CHANGES", assessment=assessment)
     if options.command in {"validate", "export"} and preview["valid"] is not True:
         raise CliError("INVALID_PLAN", 3)
     if options.command == "export":
@@ -225,6 +241,7 @@ def _result(options: Options) -> dict[str, Any]:
         command=options.command,
         project=PROJECT,
         physical_effects=preview["physical_effects"],
+        assessment=preview["assessment"],
         **fields,
     )
 
@@ -236,7 +253,7 @@ def _human(doc: dict[str, Any]) -> str:
         f"Efeitos físicos: {doc['physical_effects']}",
     ]
     if command in {"doctor", "validate"}:
-        lines.append("O plano sintético é válido." if doc["valid"] else "O plano sintético não é válido.")
+        lines.append("O plano sintético é válido." if doc["valid"] else "Sem plano de alteração.")
     elif command == "inventory":
         inv = doc["inventory"]
         for key, label in (("environments", "Ambientes"), ("modules", "Módulos"), ("devices", "Dispositivos")):
@@ -247,19 +264,24 @@ def _human(doc: dict[str, Any]) -> str:
                 if device["environment_id"] == env["environment_id"]:
                     lines.append(f"  {device['device_id']} — {device['name']}")
         if "positions" in doc:
-            lines.append(f"Posições de teclado: {len(doc['positions'])}")
+            ordered = sum(p["position"] is not None for p in doc["positions"])
+            lines.append(f"Posições em ordem física: {ordered}")
+            lines.append(f"Registros sem ordem física: {len(doc['positions']) - ordered}")
     elif command == "analyze":
         lines.append(f"Pendências: {len(doc['findings'])}")
         lines.extend(f"- {f['keypad_id']}, botão {f['button']}: {f['reason']}" for f in doc["findings"])
     elif command == "plan":
         lines.append(f"Operações propostas: {len(doc['plan']['operations'])}; exclusões: {len(doc['exclusions'])}.")
-        lines.extend(f"- {item}" for item in doc["explanations"])
+        lines.extend(f"- {item}" for item in doc["operation_summaries"])
     elif command == "diff":
         lines.append(f"Eventos com alteração prevista: {len(doc['diff'])}")
         for change in doc["diff"]:
             lines.append(f"- {change['key']}: antes {_wire(change['before'])}; depois {_wire(change['after'])}")
     elif command == "report":
         lines.append(doc["report"])
+    if command != "report":
+        lines.extend(row["reason"] for row in doc["assessment"]["already_conforming"])
+        lines.extend(row["reason"] for row in doc["assessment"]["pending"])
     if "hash" in doc:
         lines.append(f"Hash do conteúdo: {doc['hash']}")
     lines.append("Use --json para os dados estruturados. Esta prévia não autoriza execução.")
@@ -282,6 +304,7 @@ def _emit(stream: TextIO, text: str, status: int) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     machine = "--json" in args
+    assessment = None
     try:
         options = _parse(args)
         if "--help" in options.flags:
@@ -295,13 +318,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _emit(sys.stdout, _wire(doc) if machine else human, 0)
     except CliError as exc:
         code, status = exc.code, exc.status
+        assessment = exc.assessment
     except Exception:  # noqa: BLE001 - CLI boundary; never leak exceptions or input.
         code, status = "INTERNAL_ERROR", 1
     if machine:
-        return _emit(
-            sys.stdout, _wire({"schema_version": SCHEMA_VERSION, "ok": False, "error": {"code": code}}), status
-        )
-    return _emit(sys.stderr, f"Falha na prévia: {code}. Consulte --help.", status)
+        error = {"schema_version": SCHEMA_VERSION, "ok": False, "error": {"code": code}}
+        if assessment is not None:
+            error["assessment"] = assessment
+        return _emit(sys.stdout, _wire(error), status)
+    lines = [f"Falha na prévia: {code}. Consulte --help."]
+    if assessment is not None:
+        lines.extend(row["reason"] for row in assessment["pending"] + assessment["already_conforming"])
+    return _emit(sys.stderr, "\n".join(lines), status)
 
 
 if __name__ == "__main__":
