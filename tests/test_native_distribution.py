@@ -53,9 +53,10 @@ def test_readme_command_installs_real_payload_twice_and_removes(tmp_path, agent)
     gh = bindir / "gh"
     gh.write_text(
         "#!/usr/bin/env python3\n"
-        "import os, pathlib, re, sys\n"
+        "import base64, json, os, pathlib, re, sys\n"
         "from urllib.parse import urlsplit\n"
-        "arg = next((a for a in sys.argv[1:] if a.startswith('repositories/')), '')\n"
+        "args = sys.argv[1:]\n"
+        "arg = next((a for a in args if a.startswith('repositories/')), '')\n"
         "u = urlsplit(arg); assert re.fullmatch('ref=[0-9a-f]{40}', u.query)\n"
         "prefix = 'repositories/1473915240/contents/'; assert u.path.startswith(prefix)\n"
         "name = u.path[len(prefix):]; root = pathlib.Path(os.environ['DIST_FIXTURE'])\n"
@@ -63,7 +64,13 @@ def test_readme_command_installs_real_payload_twice_and_removes(tmp_path, agent)
         "data = (root / name).read_bytes()\n"
         "if name == 'scripts/install_skill.py' and os.environ.get('BREAK_DOWNLOAD'):\n"
         "    data += b'\\n# corrupted\\n'\n"
-        "sys.stdout.buffer.write(data)\n",
+        "if name == 'scripts/install_skill.py':\n"
+        "    assert '-H' in args or '--header' in args  # README raw download of the installer only\n"
+        "    sys.stdout.buffer.write(data)\n"
+        "else:\n"
+        "    assert '-H' not in args and '--header' not in args\n"
+        "    encoded = base64.b64encode(data).decode()\n"
+        "    json.dump({'encoding': 'base64', 'size': len(data), 'content': encoded}, sys.stdout)\n",
         encoding="utf-8",
     )
     gh.chmod(0o700)

@@ -8,6 +8,7 @@ inspection rather than automatically overwriting or deleting a possible backup.
 """
 
 import argparse
+import base64
 import fcntl
 import hashlib
 import json
@@ -79,14 +80,14 @@ def metadata(data, fields, filenames=FILES):
 
 
 def fetch(gh, name, ref):
+    # The base64 JSON envelope is byte-exact. Raw media type is not: gh may turn some
+    # source escapes (for example \\u0000) into control bytes, which the digest check refuses.
     result = subprocess.run(
         [
             gh,
             "api",
             "--hostname",
             "github.com",
-            "-H",
-            "Accept: application/vnd.github.raw+json",
             f"repositories/{REPO_ID}/contents/{name}?ref={ref}",
         ],
         env={**os.environ, "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"},
@@ -97,7 +98,21 @@ def fetch(gh, name, ref):
         check=False,
     )
     require(result.returncode == 0, f"gh could not fetch {name} at {ref}")
-    return result.stdout
+    try:
+        obj = json.loads(result.stdout.decode("utf-8"), object_pairs_hook=strict_object)
+        require(
+            isinstance(obj, dict)
+            and obj.get("encoding") == "base64"
+            and isinstance(obj.get("content"), str)
+            and type(obj.get("size")) is int
+            and 0 < obj["size"] <= 1_000_000,
+            "unsupported response",
+        )
+        data = base64.b64decode("".join(obj["content"].split()), validate=True)
+    except (UnicodeError, ValueError) as exc:
+        raise Refused(f"invalid response for {name}") from exc
+    require(len(data) == obj["size"], f"invalid response for {name}")
+    return data
 
 
 def download(agent, ref):

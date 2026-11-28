@@ -30,7 +30,7 @@ V1, V2 = "a" * 40, "b" * 40
 
 # Reject every non-raw request and any URL outside the pinned test fixture. No network client.
 GH = """\
-import json, os, sys
+import base64, json, os, sys
 from pathlib import Path
 root = Path(os.environ['FIXTURE'])
 args = sys.argv[1:]
@@ -39,12 +39,14 @@ with (root / 'calls').open('a') as log:
 assert args.pop(0) == 'api' and args.count('--hostname') == 1
 assert args.pop(args.index('--hostname') + 1) == 'github.com'
 args.remove('--hostname')
-header = '-H' if '-H' in args else '--header'
-assert args.pop(args.index(header) + 1) == 'Accept: application/vnd.github.raw+json'
-args.remove(header)
+assert '-H' not in args and '--header' not in args
 assert len(args) == 1
 index = json.loads((root / 'index').read_bytes())
-sys.stdout.buffer.write((root / index[args[0]]).read_bytes())
+data = (root / index[args[0]]).read_bytes()
+if os.environ.get('CORRUPT') and os.environ['CORRUPT'] + '?ref=' in args[0]:
+    data += b'corrupt'
+size = len(data) + (1 if os.environ.get('LIE_SIZE') and os.environ['LIE_SIZE'] + '?ref=' in args[0] else 0)
+json.dump({'encoding': 'base64', 'size': size, 'content': base64.b64encode(data).decode()}, sys.stdout)
 """
 
 
@@ -83,10 +85,10 @@ class NativeSkillInstall(unittest.TestCase):
             urls[f"{REPO}{name}?ref={ref}"] = str(path.relative_to(self.box))
         index.write_text(json.dumps(urls))
 
-    def cli(self, action="install", agent="codex", ref=V1, *, ok=True):
+    def cli(self, action="install", agent="codex", ref=V1, *, ok=True, extra_env=None):
         proc = subprocess.run(
             [sys.executable, "-IBS", str(SCRIPT), action, agent, "--ref", ref],
-            env=self.env,
+            env={**self.env, **(extra_env or {})},
             cwd=self.home,
             capture_output=True,
             text=True,
@@ -112,6 +114,17 @@ class NativeSkillInstall(unittest.TestCase):
         requests = [next(arg for arg in call if arg.startswith(REPO)) for call in calls]
         assert requests[0] == f"{REPO}{MANIFEST}?ref={V1}"
         assert sorted(requests) == sorted(json.loads((self.box / "index").read_text()))
+
+    def test_payload_transport_is_byte_exact_and_detects_corruption(self):
+        cases = (({"CORRUPT": "browser/reader.js"}, "digest mismatch"), ({"LIE_SIZE": "SKILL.md"}, "invalid response"))
+        for env, message in cases:
+            with self.subTest(env=env):
+                result = self.cli(ok=False, extra_env=env)
+                assert message in result.stderr
+                assert not (self.home / ".agents/skills/homemanager-ai").exists()
+        self.cli()
+        installed = (self.home / ".agents/skills/homemanager-ai/browser/reader.js").read_bytes()
+        assert installed == self.payload["browser/reader.js"]
 
     def test_upgrade_the_original_five_file_receipt_without_retiring_foreign_content(self):
         dest = self.home / ".agents/skills/homemanager-ai"
