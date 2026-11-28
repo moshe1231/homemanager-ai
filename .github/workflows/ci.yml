@@ -58,6 +58,8 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
+      - name: Test the operator-initiated reader (offline, no accounts)
+        run: node --test tests/test_portal_reader.cjs
       - name: Verify proposed combination (never push a merge)
         env:
           BASE: ${{ github.event.pull_request.base.sha }}

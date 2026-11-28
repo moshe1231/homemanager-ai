@@ -14,8 +14,20 @@ PAYLOAD = ROOT / "skills/homemanager-ai"
 TARGETS = {"codex": ".agents", "claude": ".claude", "hermes": ".hermes"}
 
 
-def test_distribution_manifest_matches_the_five_shipped_files():
-    names = {"SKILL.md", "NOTICE.md", "references/field-guide.md", "scripts/field_report.py", "examples/survey.csv"}
+def test_distribution_manifest_matches_the_shipped_skill_and_read_tools():
+    names = {
+        "SKILL.md",
+        "NOTICE.md",
+        "references/field-guide.md",
+        "scripts/field_report.py",
+        "examples/survey.csv",
+        "references/portal.md",
+        "scripts/compare_reads.py",
+        "browser/manifest.json",
+        "browser/popup.html",
+        "browser/popup.js",
+        "browser/reader.js",
+    }
     manifest = json.loads((ROOT / "distribution/skill-manifest.json").read_bytes())
     assert manifest == {
         "schema": 1,

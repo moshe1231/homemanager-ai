@@ -23,7 +23,16 @@ from pathlib import Path
 REPO_ID = 1473915240
 SKILL = "homemanager-ai"
 MANIFEST = "distribution/skill-manifest.json"
-FILES = ("SKILL.md", "scripts/field_report.py", "references/field-guide.md", "examples/survey.csv", "NOTICE.md")
+ORIGINAL = ("SKILL.md", "scripts/field_report.py", "references/field-guide.md", "examples/survey.csv", "NOTICE.md")
+FILES = (
+    *ORIGINAL,
+    "browser/manifest.json",
+    "browser/reader.js",
+    "browser/popup.js",
+    "browser/popup.html",
+    "scripts/compare_reads.py",
+    "references/portal.md",
+)
 RECEIPT = ".homemanager-skill-receipt.json"
 
 
@@ -46,7 +55,7 @@ def strict_object(pairs):
     return obj
 
 
-def metadata(data, fields):
+def metadata(data, fields, filenames=FILES):
     require(len(data) <= 4096, "oversize metadata")
     try:
         obj = json.loads(data.decode("utf-8"), object_pairs_hook=strict_object)
@@ -62,7 +71,7 @@ def metadata(data, fields):
     hashes = obj["files"]
     require(
         isinstance(hashes, dict)
-        and set(hashes) == set(FILES)
+        and set(hashes) == set(filenames)
         and all(isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h) for h in hashes.values()),
         "invalid file manifest",
     )
@@ -198,7 +207,10 @@ def installed(dest, agent):
     if not os.path.lexists(dest):
         return None
     # Account for directories too: an empty foreign directory is not ours to remove.
-    paths = [Path(name) for name in (*FILES, RECEIPT)]
+    trusted_dir(dest, True, retiring=True)
+    # Only these two exact layouts may be retired. Never trust path names from a receipt.
+    names = FILES if os.path.lexists(dest / "browser") else ORIGINAL
+    paths = [Path(name) for name in (*names, RECEIPT)]
     for subdir in sorted({p.parent for p in paths}):
         folder = dest / subdir
         info = trusted_dir(folder, True, retiring=True)
@@ -217,7 +229,7 @@ def installed(dest, agent):
         if sys.platform == "darwin":
             darwin_acl(dest / path, info, False)
     with (dest / RECEIPT).open("rb") as stream:
-        receipt = metadata(stream.read(4097), ("repo_id", "agent", "ref"))
+        receipt = metadata(stream.read(4097), ("repo_id", "agent", "ref"), names)
     require(
         type(receipt["repo_id"]) is int
         and receipt["repo_id"] == REPO_ID
@@ -226,7 +238,7 @@ def installed(dest, agent):
         and re.fullmatch(r"[0-9a-f]{40}", receipt["ref"]),
         "invalid installation receipt",
     )
-    for name in FILES:
+    for name in names:
         digest = hashlib.sha256()
         with (dest / name).open("rb") as stream:
             for block in iter(lambda: stream.read(65536), b""):
@@ -253,9 +265,10 @@ def change(dest, work, current, receipt, payload):
                 raise
         if current is not None:
             # Unlink only known names. Never recursively delete a user's old skill.
-            for name in (*FILES, RECEIPT):
+            names = FILES if set(current["files"]) == set(FILES) else ORIGINAL
+            for name in (*names, RECEIPT):
                 (previous / name).unlink()
-            for parent in {Path(name).parent for name in FILES} - {Path(".")}:
+            for parent in {Path(name).parent for name in names} - {Path(".")}:
                 (previous / parent).rmdir()
             previous.rmdir()
     finally:

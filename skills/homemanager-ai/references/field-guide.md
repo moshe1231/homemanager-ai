@@ -1,6 +1,8 @@
 # Guia de campo — comparar documentos, não operar a instalação
 
-## «Acesse meu sistema»: levantamento assistido
+## Ficha opcional para levantamento documental
+
+Para um pedido de acesso ou de releitura, comece pelo [guia do portal](portal.md). O procedimento abaixo é uma transcrição manual, não uma alternativa equivalente ao acesso operacional.
 
 A skill não recebe login nem se conecta ao painel. Se o integrador já tem acesso autorizado, ele pode abrir a interface oficial que utiliza normalmente, entrar **fora do chat** e conferir o sistema selecionado antes da leitura. No painel de configuração, consulte os ambientes e dispositivos cadastrados; para cada HomePad em escopo, confronte a face com o mapeamento do módulo e anote separadamente as listas atuais de clique e pressão longa. Se a interface não mostrar um vínculo, registre a lacuna. Não use comandos de teste, não acione cargas nem salve mudanças durante o levantamento. Use somente os campos necessários da ficha abaixo; nenhum acesso à conta passa para o agente. Para revisar uma mudança feita posteriormente pelo responsável, use uma nova leitura identificada, não a proposta original.
 

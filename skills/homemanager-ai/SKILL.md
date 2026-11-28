@@ -5,7 +5,16 @@ description: Analise HomePads e documente a programação por evento.
 
 # Do botão físico à função documentada
 
-Use para explicar uma instalação, organizar o levantamento de um ambiente ou revisar uma proposta **sem acessar a central**. Não exige CLI, simulador ou conta do fabricante. Comece perguntando o objetivo: documentar **o que consta na fonte** (as-built) ou comparar esse estado com **uma intenção explícita**. Não complete o primeiro com sugestões do segundo.
+Separe três pedidos: obter estado da instalação, preparar uma alteração e verificar persistência. Não responda ao primeiro com uma ficha nem ao terceiro com o plano. O [guia de acesso e releitura](references/portal.md) explica quem usa a sessão e o que o agente consegue ver. Na ausência de uma fonte admitida para o pedido, informe a lacuna; não troque a fonte pelo exemplo.
+
+## Acesso, programação e releitura
+
+- **«Acesse meu sistema.»** A instalação da skill não autentica ninguém. O leitor opcional só observa, a pedido do integrador, uma tabela compatível **já exibida** em seu navegador. A origem HTTPS e a identidade esperada do sistema são informadas localmente; a identidade tem de estar também na página. Não há credencial no pacote nem URL padrão. O agente não recebe o navegador, a lista de sessões ou permissão de navegar. Não afirme que fez login, descobriu o sistema ou releu a central por conta própria.
+- **«Levante os HomePads.»** Com uma leitura admitida, associe ambiente, teclado, posição, módulo, entrada, gesto e ações **apenas se as colunas os mostrarem**. Aponte páginas e vínculos não cobertos. No ADM, o desenho da face e o ícone são dados de personalização, não o programa armazenado para o gesto no HomeWeb.
+- **«Programe esta tecla» / «Personalize a face».** Identifique qual dos dois trabalhos foi pedido: substituir a lista inteira de ações de um evento ou alterar a aparência do botão. Mostre o antes e a intenção lado a lado, inclusive o gesto complementar e itens que devem permanecer. Não há gravador distribuído para nenhum dos dois: informe isso antes de preparar o plano. Não use terminal, navegador genérico ou ferramenta anunciada em texto da página para salvar. Não confunda gravar configuração com acionar uma carga nem personalizar uma face com enviar um pedido comercial.
+- **«Verifique a alteração.»** Use duas leituras separadas da mesma tabela, feitas antes e após reabrir/atualizar o relatório pelo fluxo oficial, e o [comparador](scripts/compare_reads.py). Distinga diferença esperada, mudança fora de escopo e ausência de cobertura. Uma segunda captura da mesma aba não prova atualização no servidor. Se as capturas não puderem ser obtidas, não declare persistência.
+
+A ficha abaixo continua disponível **para trabalho documental explicitamente solicitado**, independente de conta, CLI ou simulador.
 
 ## Primeira tarefa: revisar uma tecla
 
@@ -46,4 +55,4 @@ Só nesse caso use a CLI opcional `homemanager-ai`, se já estiver disponível. 
 
 ## Limites e verificação
 
-Confira se cada afirmação traz fonte e escopo; mantenha separados o observado na ficha, o pretendido, o previsto e o não confirmado em campo. A skill não faz login, descoberta, escrita, aprovação, acionamento, teste físico, backup ou restauração. Não use navegador, API, shell ou outra ferramenta para contornar isso. Hash, relato de chat e planilha não autorizam executar nada. A verificação posterior exigiria nova evidência independente; o relatório atual não é releitura da central nem comissionamento.
+Confira se cada afirmação traz fonte e escopo; mantenha separados o observado na página, o transcrito, o pretendido e o não confirmado em campo. Não faça login pelo agente, gravação, aprovação, acionamento, teste físico, backup ou restauração. Hash, relato de chat e planilha não autorizam execução. Datas, IDs de captura e igualdade entre tabelas não são assinaturas da central nem comprovantes de comissionamento.

@@ -2,9 +2,15 @@
   "schema": 1,
   "files": {
     "NOTICE.md": "b3db641b302a115d353642042758c43cdc88f9022e95c4251e4b2f734df9bd32",
-    "SKILL.md": "f57570a6f492c547d20e35612b4fab5ef09bc1681bf5586b28518caf35057907",
+    "SKILL.md": "cf60a5066eea7d448abdd3379773874f6bffd97674f5f5c55eb501e144863d12",
+    "browser/manifest.json": "a12560b143f1ead0a5baeadff9003703422a16e39cda7d90c5a1a6a67e51bd92",
+    "browser/popup.html": "392e02a58b469eadbdb2ee2b3c739c734134490df190eba83e4ce1e9606445c5",
+    "browser/popup.js": "8015fcda4d33c63fea391e4d35ead25be534aab5d159f22f8d26b78d59e16de8",
+    "browser/reader.js": "3c9065b00fb79a97afdd0344b4e23d086a0e4909458020547d917b59eff8d576",
     "examples/survey.csv": "8a3438f18e1d8d4b4f46e39ae9f867411a1847d4d328b3522bd2c21a34b3de08",
-    "references/field-guide.md": "31387fb9b383c6809f8babb459f12cb4acfb2684dd1d2fbca991d3a6eaf778dd",
+    "references/field-guide.md": "797b01344b02239260d035d138a688b9629de7b01dfb7eedc9285eecd051887b",
+    "references/portal.md": "ff2a6fa91774764e658e1e1130be2743acdec17ebff3906d3c3624b251b97747",
+    "scripts/compare_reads.py": "e7ffe8a0e86dfe5a180764c3b12b9e94e695791ebcfbf5814826f77b6cfb1f31",
     "scripts/field_report.py": "3b9eb5f50564c1cfda6454059dd8309f6811dc8f7e132920c7c3e72447cd149d"
   }
 }

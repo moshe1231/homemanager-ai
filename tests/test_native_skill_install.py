@@ -16,7 +16,16 @@ from unittest.mock import patch
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/install_skill.py"
 REPO = "repositories/1473915240/contents/"
 MANIFEST = "distribution/skill-manifest.json"
-FILES = ("SKILL.md", "scripts/field_report.py", "references/field-guide.md", "examples/survey.csv", "NOTICE.md")
+ORIGINAL = ("SKILL.md", "scripts/field_report.py", "references/field-guide.md", "examples/survey.csv", "NOTICE.md")
+FILES = (
+    *ORIGINAL,
+    "browser/manifest.json",
+    "browser/reader.js",
+    "browser/popup.js",
+    "browser/popup.html",
+    "scripts/compare_reads.py",
+    "references/portal.md",
+)
 V1, V2 = "a" * 40, "b" * 40
 
 # Reject every non-raw request and any URL outside the pinned test fixture. No network client.
@@ -103,6 +112,34 @@ class NativeSkillInstall(unittest.TestCase):
         requests = [next(arg for arg in call if arg.startswith(REPO)) for call in calls]
         assert requests[0] == f"{REPO}{MANIFEST}?ref={V1}"
         assert sorted(requests) == sorted(json.loads((self.box / "index").read_text()))
+
+    def test_upgrade_the_original_five_file_receipt_without_retiring_foreign_content(self):
+        dest = self.home / ".agents/skills/homemanager-ai"
+        old = {name: self.payload[name] for name in ORIGINAL}
+        for name, data in old.items():
+            path = dest / name
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            path.write_bytes(data)
+        receipt = {
+            "schema": 1,
+            "repo_id": 1473915240,
+            "ref": V1,
+            "agent": "codex",
+            "files": {name: sha(data) for name, data in old.items()},
+        }
+        (dest / ".homemanager-skill-receipt.json").write_text(json.dumps(receipt))
+        self.publish(V2, self.payload)
+        unrelated = dest / "personal-note.txt"
+        unrelated.write_text("retain")
+        self.cli(ref=V2, ok=False)
+        assert unrelated.read_text() == "retain" and not (dest / "browser").exists()
+        unrelated.unlink()
+        self.cli(ref=V2)
+        assert (dest / "browser/manifest.json").read_bytes() == self.payload["browser/manifest.json"]
+        assert (dest / "scripts/compare_reads.py").is_file()
+        self.gh.unlink()
+        self.cli("uninstall", ref=V2)
+        assert not dest.exists()
 
     def test_update_noop_and_offline_uninstall(self):
         self.publish(V2, {**self.payload, "SKILL.md": b"second revision"})
