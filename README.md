@@ -11,19 +11,19 @@ No computador em que roda o agente, use sua conta normal e um terminal `sh`, Bas
 ### Codex CLI
 
 ```sh
-(set -eu; r=0b1560c663da3796a2470bdb4f23b5e08c8f4b50; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' 26df9fc4a6b65f6b1a64826066a038fc5bc87ea61e9b3cd1bea85e29d17e5f57 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
+(set -eu; r=dcfb3e32bfc1377af6a5e3262e63774960eb95ab; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' b7423821fda33d8b37e016609eaba8a5f2f87a4ba28e120cc73f4b4ea2ba55d0 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
 ```
 
 ### Claude Code
 
 ```sh
-(set -eu; r=0b1560c663da3796a2470bdb4f23b5e08c8f4b50; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' 26df9fc4a6b65f6b1a64826066a038fc5bc87ea61e9b3cd1bea85e29d17e5f57 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
+(set -eu; r=dcfb3e32bfc1377af6a5e3262e63774960eb95ab; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' b7423821fda33d8b37e016609eaba8a5f2f87a4ba28e120cc73f4b4ea2ba55d0 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
 ```
 
 ### Hermes Agent
 
 ```sh
-(set -eu; r=0b1560c663da3796a2470bdb4f23b5e08c8f4b50; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' 26df9fc4a6b65f6b1a64826066a038fc5bc87ea61e9b3cd1bea85e29d17e5f57 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
+(set -eu; r=dcfb3e32bfc1377af6a5e3262e63774960eb95ab; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' b7423821fda33d8b37e016609eaba8a5f2f87a4ba28e120cc73f4b4ea2ba55d0 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
 ```
 
 ## Primeira tarefa
