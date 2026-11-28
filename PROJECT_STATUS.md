@@ -1,5 +1,11 @@
 # Estado do projeto
 
+## Entrega ao integrador — trabalho em andamento
+
+A homologação manual pelo mantenedor foi encerrada. Preservar o candidato CP22/CP23 `6876f9afa338a7aa4388fa1c23c3187097745fb1` e os PRs 1 e 2. O mantenedor confirmou no M5 ARM64 o standalone, wheels locais, CLI, plano, relatório, atualização idempotente, três adaptadores com a mesma skill e CLI sob Seatbelt. A leitura externa não foi contida no ensaio; isso **não** qualifica o isolamento do cliente nem a inferência. Na VPS, o cliente Codex chegou ao executor, mas o namespace interno foi recusado antes do shell; nenhum comando do produto foi executado pelo modelo naquela rodada. Nenhuma dessas limitações reprova o núcleo.
+
+Ordem atual: entregar melhorias da V0 e preparar incrementos sintéticos não bloqueados da V1, sem promovê-la nem expor execução. A sequência de gates da ADR-0015 e a aprovação fora do chat da ADR-0014 permanecem. Instalação comum não requer a infraestrutura de homologação. Consulta/configuração residencial, publicação, mudança de visibilidade, alteração de perfis de produção, merge e alteração de `AGENTS.md` não estão autorizados neste trabalho. As notas abaixo conservam a situação **histórica** de cada gate.
+
 SP01 encerrada. Gate B aprovado pelo mantenedor após terceira revisão independente.
 R01 a R10 e N01 encerrados. Critérios 1–6 e 8 PASS; critério 7 PARTIAL aceito sem inspeção adicional.
 Python 3.12 e 3.14 qualificados: 520 testes por runtime, incluindo 96 do scanner, mais 23 contratos Hermes (543 casos distintos).
