@@ -1,0 +1,8 @@
+area;keypad;position;button;module;input;event;icon;before;intended;source;decision
+A1;K1;1;8;M1;3;click;light;D1:TOGGLE;?;F1;?
+A1;K1;1;8;M1;3;hold;light;-;?;F1;?
+A1;K1;2;4;M1;2;click;shade;D1:TOGGLE;D2:OPEN;F1;F2
+A1;K1;2;4;M1;2;hold;shade;-;D2:STOP;F1;F2
+A2;K2;1;1;M2;2;click;light;D3:ON;?;F3;?
+A2;K3;3;2;M2;2;click;power;D3:ON;D3:OFF;F3;F4
+A2;K3;1;1;?;?;click;other;?;?;F3;?
