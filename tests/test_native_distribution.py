@@ -64,13 +64,9 @@ def test_readme_command_installs_real_payload_twice_and_removes(tmp_path, agent)
         "data = (root / name).read_bytes()\n"
         "if name == 'scripts/install_skill.py' and os.environ.get('BREAK_DOWNLOAD'):\n"
         "    data += b'\\n# corrupted\\n'\n"
-        "if name == 'scripts/install_skill.py':\n"
-        "    assert '-H' in args or '--header' in args  # README raw download of the installer only\n"
-        "    sys.stdout.buffer.write(data)\n"
-        "else:\n"
-        "    assert '-H' not in args and '--header' not in args\n"
-        "    encoded = base64.b64encode(data).decode()\n"
-        "    json.dump({'encoding': 'base64', 'size': len(data), 'content': encoded}, sys.stdout)\n",
+        "assert '-H' not in args and '--header' not in args\n"
+        "encoded = base64.b64encode(data).decode()\n"
+        "json.dump({'encoding': 'base64', 'size': len(data), 'content': encoded}, sys.stdout)\n",
         encoding="utf-8",
     )
     gh.chmod(0o700)

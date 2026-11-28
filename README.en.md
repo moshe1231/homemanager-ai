@@ -11,19 +11,19 @@ On the machine that runs the agent, use your normal account in `sh`, Bash or zsh
 ### Codex CLI
 
 ```sh
-(set -eu; r=dcfb3e32bfc1377af6a5e3262e63774960eb95ab; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' b7423821fda33d8b37e016609eaba8a5f2f87a4ba28e120cc73f4b4ea2ba55d0 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
+(set -eu; r=dcfb3e32bfc1377af6a5e3262e63774960eb95ab; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' b7423821fda33d8b37e016609eaba8a5f2f87a4ba28e120cc73f4b4ea2ba55d0 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
 ```
 
 ### Claude Code
 
 ```sh
-(set -eu; r=dcfb3e32bfc1377af6a5e3262e63774960eb95ab; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' b7423821fda33d8b37e016609eaba8a5f2f87a4ba28e120cc73f4b4ea2ba55d0 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
+(set -eu; r=dcfb3e32bfc1377af6a5e3262e63774960eb95ab; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' b7423821fda33d8b37e016609eaba8a5f2f87a4ba28e120cc73f4b4ea2ba55d0 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
 ```
 
 ### Hermes Agent
 
 ```sh
-(set -eu; r=dcfb3e32bfc1377af6a5e3262e63774960eb95ab; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' b7423821fda33d8b37e016609eaba8a5f2f87a4ba28e120cc73f4b4ea2ba55d0 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
+(set -eu; r=dcfb3e32bfc1377af6a5e3262e63774960eb95ab; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' b7423821fda33d8b37e016609eaba8a5f2f87a4ba28e120cc73f4b4ea2ba55d0 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
 ```
 
 ## First task
