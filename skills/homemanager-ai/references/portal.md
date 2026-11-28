@@ -1,6 +1,6 @@
 # Acesso do integrador: de onde vem a leitura
 
-Há dois participantes. O integrador entra no portal pelo **endereço oficial que já usa**, autentica-se e seleciona o sistema. O leitor opcional observa, sob um gesto seu, uma tabela já exibida nessa aba. O agente pode ajudar a interpretar um resultado autorizado; **não recebe a sessão, não percorre o portal e não salva alterações**. O CSV de campo não participa desse fluxo.
+Há dois participantes. O integrador entra no portal pelo **endereço oficial que já usa**, autentica-se e seleciona o sistema. O leitor opcional observa, sob um gesto seu, **uma tabela HTML compatível** já exibida nessa aba. Não se confirmou que as telas do HomeWeb ou do ADM apresentem esse formato; por isso a leitura de campo por esta entrega não está comprovada. O agente pode ajudar a interpretar um resultado autorizado; **não recebe a sessão, não percorre o portal e não salva alterações**. O CSV de campo não participa desse fluxo.
 
 ## Acesso e configuração locais
 
