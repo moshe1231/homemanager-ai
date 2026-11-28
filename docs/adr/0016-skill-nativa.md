@@ -10,6 +10,10 @@ A prévia do CP22 usa uma CLI para calcular resultados reproduzíveis sobre uma 
 
 Distribuir **uma pasta `homemanager-ai/`**, reconhecida pelo `SKILL.md` no agente escolhido, com seus arquivos de apoio e [aviso de distribuição](../../skills/homemanager-ai/NOTICE.md). A skill orienta o levantamento assistido e analisa uma ficha local fornecida pelo integrador ou o exemplo fictício; diferencia dados documentados, intenção e lacunas sem consultar a central. A CLI e o motor continuam opcionais: são a referência para inventário, validação, hash e diferenças calculadas no simulador. Sem eles, não atribuir à CLI uma saída, nem apresentar a conclusão do modelo como medição. Em nenhum dos caminhos uma proposta é uma alteração aplicada.
 
+## Alcance desta decisão
+
+O limite documental abaixo descreve a entrega inicial de cinco arquivos. Não é uma decisão de abandonar a operação como objetivo. O [incremento de leitura](../../skills/homemanager-ai/references/portal.md) acrescenta uma ferramenta acionada **pelo operador** para uma tabela visível e a comparação de duas leituras. Não equivale a um conector autenticado do agente, não habilita novas permissões, nem altera a autorização de escrita, os gates de uso real ou a decisão sobre licença.
+
 ## Consequências para os gates
 
 | Decisão em pauta | O que vale |

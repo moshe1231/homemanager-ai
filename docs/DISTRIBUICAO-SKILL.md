@@ -12,11 +12,19 @@ A unidade de entrega é a pasta `homemanager-ai/` inteira, incluindo `SKILL.md` 
 
 O [instalador da prévia CLI](INSTALL-PREVIEW.md) copiava apenas `SKILL.md` para a geração: seu recibo não atesta que o aviso ou a pasta completa da entrega nativa chegaram ao destino. Para o PR privado, basta declarar o escopo e essa diferença; só uma alegação futura de instalação ou tarefa ponta a ponta exigirá evidência do respectivo pacote, cliente e versão.
 
-## O que se verificou no instalador pessoal
+## Alcance da revisão seguinte
 
-O README fixa o pacote em `6171421beb8a72a3857cd153430535cab1143a70`; o commit da documentação é posterior para não criar uma autorreferência. O SHA-256 do instalador é verificado **antes** de executá-lo. O instalador aceita apenas os cinco caminhos definidos no [manifesto](../distribution/skill-manifest.json), valida os bytes e grava um recibo por destino. Não precisa de gestor de pacotes, conector, CLI do simulador nem conta do fabricante.
+O pacote atual está fixado em `0b1560c663da3796a2470bdb4f23b5e08c8f4b50`. O novo [leitor de tabelas visíveis](../skills/homemanager-ai/references/portal.md) e o comparador pertencem à mesma skill. O instalador atualiza o layout anterior de cinco arquivos apenas se o recibo, a árvore inteira e os hashes forem válidos. A pasta do leitor não ativa a extensão, não altera o perfil do navegador nem delega ao agente uma sessão. O [inventário de reaproveitamento](ORIGEM-E-OPERACAO.md) indica exatamente onde terminava a pasta original e onde começava o código do piloto. Não há método de escrita no leitor.
+
+## Verificações da revisão inicial do instalador pessoal
+
+No PR original, o README fixava o pacote em `6171421beb8a72a3857cd153430535cab1143a70`; o commit da documentação é posterior para não criar uma autorreferência. O SHA-256 do instalador é verificado **antes** de executá-lo. Aquela versão aceitava apenas os cinco caminhos do manifesto, validava os bytes e gravava um recibo por destino. A revisão seguinte mantém a verificação da lista fechada e inclui os arquivos do leitor no [manifesto atual](../distribution/skill-manifest.json). Não precisa de gestor de pacotes, conector, CLI do simulador nem conta do fabricante.
 
 No Linux, `tests/test_native_skill_install.py` exercitou instalação, repetição sem mudança de arquivos, atualização entre duas revisões, remoção offline, colisões com conteúdo alheio e falhas de integridade, com transporte GitHub simulado. `tests/test_native_distribution.py` executou as três linhas literais do README com os arquivos reais do pacote, recusou instalador adulterado, reinstalou e removeu em homes temporários. `tests/test_skill_field_report.py` verifica a distinção entre evento ausente e lista vazia e as limitações do relatório. Esses testes não iniciam modelos nem fazem consulta residencial. A CI do PR testa a composição e executa os contratos do instalador em macOS ARM64; consultar o resultado do SHA específico no PR.
+
+## Evidência específica do leitor
+
+O teste Node usa objetos DOM/Chromium sintéticos para chamar o código da extensão. No contrato entre linguagens, os bytes do Blob produzido pelo popup chegam sem transcrição ao `inventory` e ao `compare` Python; reutilizar a mesma captura é recusado. Isso não equivale a renderização pelo Chromium: a tentativa headless neste host parou em `No usable sandbox!` e nenhuma proteção foi desativada. Não há evidência de download em navegador real, de compatibilidade das telas HomeWeb/ADM, de login por agente ou de gravação. Não há tarefa de homologação para o mantenedor.
 
 ## Sources
 

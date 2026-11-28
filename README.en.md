@@ -2,7 +2,7 @@
 
 [Português](README.md) · [Field guide (Portuguese)](skills/homemanager-ai/references/field-guide.md) · [Compatibility and limits](docs/DISTRIBUICAO-SKILL.md)
 
-Use your existing agent to survey HomePads, compare documented programming with the intended behavior, and record what should stay unchanged. The skill works from an authorized survey of your system or a fictional example. **It does not sign in to a controller, program keys or operate devices.** The simulator is optional. No project account, subscription, background service or VPS is required.
+Review HomePad programming with your agent. An optional reader captures a visible table from a page the integrator has already opened in their own browser. A local tool compares two captures without retyping the data. **The agent does not sign in, program keys, save face customizations or operate equipment.** The integrator controls access; compatibility with a live HomeManager installation has not been demonstrated. No simulator, background service or VPS is required.
 
 ## Install: copy only the command for your agent
 
@@ -11,28 +11,28 @@ On the machine that runs the agent, use your normal account in `sh`, Bash or zsh
 ### Codex CLI
 
 ```sh
-(set -eu; r=6171421beb8a72a3857cd153430535cab1143a70; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' cbef92a8d9f07ce2ced98b809dfd153a365b3e1b3a7313658d0c0d6efac0980e "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
+(set -eu; r=0b1560c663da3796a2470bdb4f23b5e08c8f4b50; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' 26df9fc4a6b65f6b1a64826066a038fc5bc87ea61e9b3cd1bea85e29d17e5f57 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
 ```
 
 ### Claude Code
 
 ```sh
-(set -eu; r=6171421beb8a72a3857cd153430535cab1143a70; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' cbef92a8d9f07ce2ced98b809dfd153a365b3e1b3a7313658d0c0d6efac0980e "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
+(set -eu; r=0b1560c663da3796a2470bdb4f23b5e08c8f4b50; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' 26df9fc4a6b65f6b1a64826066a038fc5bc87ea61e9b3cd1bea85e29d17e5f57 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
 ```
 
 ### Hermes Agent
 
 ```sh
-(set -eu; r=6171421beb8a72a3857cd153430535cab1143a70; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' cbef92a8d9f07ce2ced98b809dfd153a365b3e1b3a7313658d0c0d6efac0980e "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
+(set -eu; r=0b1560c663da3796a2470bdb4f23b5e08c8f4b50; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' 26df9fc4a6b65f6b1a64826066a038fc5bc87ea61e9b3cd1bea85e29d17e5f57 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
 ```
 
 ## First task
 
 Start a **new normal session** of your agent and ask:
 
-> Use the homemanager-ai skill and its bundled survey. List the HomePads, distinguishing click from hold for each button. Show what stays unchanged, what would change, and what needs confirmation. Do not apply anything.
+> Use the homemanager-ai skill. I want to check whether only the selected key’s click action changed. Explain how to obtain two readings of the same report in my authorized interface, what to compare, and what the result cannot prove. Do not sign in or save anything.
 
-For your own project: “Guide me through a survey of one room using my usual interface” or “Using this authorized summary, compare current and intended lighting and shade actions and prepare a handover table.” The [field guide](skills/homemanager-ai/references/field-guide.md) explains how to record observations. The [local analyzer](skills/homemanager-ai/scripts/field_report.py) also works without a model. Do not send private surveys, backups or identifiers to a model provider; review results locally and share only the approved portion. A proposal is not an applied change; verification against the installation requires an independent readback.
+Use your own authorized HTTPS portal, sign in outside the agent, and select a single system. The [portal guide](skills/homemanager-ai/references/portal.md) explains how to pin the expected origin and visible identity locally, select a report table and compare two readings. The browser, extension files and downloads must be beyond the agent’s control. The [component comparison](docs/ORIGEM-E-OPERACAO.md) explains which parts of the original are missing and why. The optional [field survey](skills/homemanager-ai/references/field-guide.md) is documentation, not portal access.
 
 ## Update or uninstall
 
@@ -42,6 +42,6 @@ For your own project: “Guide me through a survey of one room using my usual in
 
 ## What gets installed
 
-Only the [shared skill](skills/homemanager-ai/SKILL.md), guide, [sample](skills/homemanager-ai/examples/survey.csv), analyzer and [notices](skills/homemanager-ai/NOTICE.md), plus a local receipt. Codex uses `~/.agents/skills`, Claude uses `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills`, and Hermes uses `${HERMES_HOME:-$HOME/.hermes}/skills`. For a remote Hermes installation, run the command where the intended agent profile runs, not on the chat client. The installer does not edit settings, existing permissions, credentials or third-party skills.
+The [shared skill](skills/homemanager-ai/SKILL.md), guides, local tools, optional browser extension files, sample, [notices](skills/homemanager-ai/NOTICE.md) and a receipt. The installer does not install the extension in a browser or create a session. Codex uses `~/.agents/skills`, Claude uses `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills`, and Hermes uses `${HERMES_HOME:-$HOME/.hermes}/skills`. For a remote Hermes installation, run the command where the intended agent profile runs, not on the chat client. The installer does not edit settings, existing permissions, credentials or third-party skills.
 
 [Evidence by client](docs/DISTRIBUICAO-SKILL.md) · [Optional simulator](docs/QUICK-START.en.md) · [Functional parity](docs/PARIDADE-FUNCIONAL.md) · [Scope decision](docs/adr/0016-skill-nativa.md) · [License status](LICENSE.md). Private evaluation; no open-source license granted and no manufacturer endorsement.

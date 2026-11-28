@@ -4,6 +4,12 @@
 
 A [ADR-0016](docs/adr/0016-skill-nativa.md) fixa a entrega: uma skill pessoal no Codex CLI, Claude Code ou Hermes; simulador, motor e ponte são opcionais. O [README](README.md) é a entrada para instalação, primeira tarefa e remoção. O integrador pode trabalhar a partir de uma ficha de levantamento que esteja autorizado a compartilhar. Isso não conecta o agente à central. O uso operacional da referência original não é uma qualificação da distribuição privada para login, escrita, teste físico ou restauração. Não há solicitação de nova bancada nem homologação manual pelo proprietário.
 
+### Recuperação da capacidade operacional
+
+O PR de distribuição e seu pin de cinco arquivos continuam válidos. A [comparação com a origem](docs/ORIGEM-E-OPERACAO.md) separa o navegador e o cofre do operador, o código de sessão que gravava eventos, a personalização do ADM e os limites da autorização. O incremento do [leitor do portal](skills/homemanager-ai/references/portal.md) visa obter uma tabela diretamente da página aberta pelo integrador e verificar diferenças após outra leitura, sem transcrição de ficha. Não é login ou navegação autônomos, não edita a configuração e não qualifica uso contra uma instalação. A antiga decisão de limitar a skill a fichas era uma decisão de escopo; o bloqueio de escrita com sessão sob controle do modelo é independente e permanece. Não há solicitação de teste pessoal ao mantenedor.
+
+A persistência e consumo atômico de aprovação fora do processo do agente possui uma implementação de biblioteca em `src/hermes_homemanager/domain/approval_store.py`, exercitada por `tests/test_approval_store.py`. Ela pertence à SP02 e ao backend isolado; não integra a skill instalada, o simulador nem uma via de escrita de campo.
+
 ## Histórico da prévia CP22/CP23
 
 A homologação manual pelo mantenedor foi encerrada. Preservar o candidato CP22/CP23 `6876f9afa338a7aa4388fa1c23c3187097745fb1` e os PRs 1 e 2. O mantenedor confirmou no M5 ARM64 o standalone, wheels locais, CLI, plano, relatório, atualização idempotente, três adaptadores com a mesma skill e CLI sob Seatbelt. A leitura externa não foi contida no ensaio; isso **não** qualifica o isolamento do cliente nem a inferência. Na VPS, o cliente Codex chegou ao executor, mas o namespace interno foi recusado antes do shell; nenhum comando do produto foi executado pelo modelo naquela rodada. Nenhuma dessas limitações reprova o núcleo.
