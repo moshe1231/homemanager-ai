@@ -2,6 +2,10 @@
 
 CP21: a tabela preserva os IDs, critérios e dependências anteriores como baseline. O primeiro push privado de BL-009 foi realizado; o mesmo repositório foi renomeado para HomeManager AI, sem envio adicional. A reordenação proposta prioriza CLI e skill compartilhadas em simulador, diagnóstico, instalação e documentação básica antes das trilhas reais. Não atribuir status concluído a tarefas planejadas; LEGAL-01, LAB-01, BL-010, BL-112 e BL-113 continuam abertas. Ver a [decisão](adr/0015-nucleo-compartilhado-local-first.md).
 
+## Atualização de engenharia após o CP23
+
+**BL-010 — critério técnico verificado na árvore de trabalho; sem merge.** O verificador do índice distingue uma branch inicial ausente de uma referência existente cujo objeto não pode ser lido (solta, empacotada ou HEAD destacado). A revisão também cobriu nomes de branch POSIX não UTF-8 e a recusa de uma opção Git indisponível, sem expor objeto ou caminho. No Linux com Git 2.53.0, os 101 testes de `tests/security/test_sanitization_{gate,staged_types}.py` passaram. A falta de `show-ref --exists` foi simulada, não testada com um binário antigo. Git 2.43+ é exigido pelo verificador do primeiro commit, não para instalar ou usar o produto. A tabela abaixo conserva a decisão histórica.
+
 CP22: decisão sobre 60 itens, sem apagar os critérios e dependências históricos. Antecipar uma fatia não fecha o item integral. BL-705 elimina o acoplamento dedicado, não o uso externo de Heditor.
 
 | Decisão | IDs de origem |

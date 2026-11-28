@@ -85,6 +85,33 @@ def detect():
     print("standalone: always available")
 
 
+def check_darwin_acl(p, info, *, allow_delete_deny):
+    # Darwin ls may show just a mode line when not authorized to read security
+    # metadata. Probe that right, not POSIX R_OK (which means list directory).
+    read_security = 1 << 19  # _RPERM_OK, Darwin <sys/unistd.h>
+    check(os.access(p, read_security), f"cannot read directory ACL: {p}")
+    # List only the directory itself; '.' keeps filenames out of the ACL grammar.
+    # A numeric timestamp keeps the metadata header independent of the file's age.
+    result = subprocess.run(
+        ["/bin/ls", "-lde", "-D", "%s", "."], cwd=p, env={"LC_ALL": "C"}, capture_output=True, check=False
+    )
+    check(not result.returncode and not result.stderr, f"cannot inspect directory ACL: {p}")
+    header, newline, entries = result.stdout.partition(b"\n")
+    mode = stat.filemode(info.st_mode).encode("ascii")
+    fields = re.fullmatch(mode + rb"([ +@]) +[0-9]+ +[!-~]+ +[!-~]+ +[0-9]+ +-?[0-9]+ \.", header)
+    if not newline or fields is None:
+        raise Refused(f"unrecognized directory ACL listing: {p}")
+    # '@' indicates xattrs and can mask '+' in the header, not in the -e entry list.
+    marker = fields[1]
+    if not entries:
+        check(marker != b"+", f"incomplete directory ACL listing: {p}")
+    else:
+        check(
+            allow_delete_deny and marker in (b"+", b"@") and entries == b" 0: group:everyone deny delete\n",
+            f"directory with untrusted ACL: {p}",
+        )
+
+
 def trusted_directory(p, info, private_from):
     # Sticky system temp dirs protect existing, trusted-owned children. Never create
     # a prefix, entry or link directly in a shared directory.
@@ -92,10 +119,9 @@ def trusted_directory(p, info, private_from):
     sticky_parent = not private and info.st_uid == 0 and info.st_mode & stat.S_ISVTX
     check(info.st_uid in {0, os.getuid()} and (not info.st_mode & 0o022 or sticky_parent), f"untrusted directory: {p}")
     if sys.platform == "darwin":
-        # Extended ACLs on macOS can grant delete/delete_child independently of mode.
-        # Use the system metadata listing (-d: directory itself, -e: show ACL entries).
-        listing = subprocess.check_output(["/bin/ls", "-ldbe", p], env={"LC_ALL": "C"})
-        check(len(listing.splitlines()) == 1, f"directory with extended ACL: {p}")
+        # The explicit deny protects a persistent ancestor from deletion; never
+        # accept it on descendants that publication/retirement may need to remove.
+        check_darwin_acl(p, info, allow_delete_deny=private_from.is_relative_to(p))
     elif private:
         # Linux masks access ACLs by group mode, but an inheritable ACL overrides umask.
         check("system.posix_acl_default" not in os.listxattr(p), f"directory with default ACL: {p}")

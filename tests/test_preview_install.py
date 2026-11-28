@@ -397,6 +397,9 @@ def test_built_wheel_excludes_unreviewed_files(box, sample_checkout):
     repo, _ = sample_checkout
     pkg = repo / "src/hermes_homemanager"
     expected = {p.relative_to(pkg.parent).as_posix() for p in pkg.rglob("*") if p.is_file()}
+    # Internal BL-201 research is tracked alongside the domain code, not shipped in the V0.
+    # Exempt exactly this source file; an unexpected missing or extra shipped file still fails.
+    expected.discard("hermes_homemanager/broker_contract/__init__.py")
     for name in ("operator-notes.txt", "extra.py", "preview_data/unreviewed.json"):
         (pkg / name).write_text("unrelated synthetic file")
     ns = runpy.run_path(str(repo / "scripts/install_preview.py"))

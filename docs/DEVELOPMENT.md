@@ -53,9 +53,13 @@ são inspecionáveis: link simbólico (120000), gitlink (160000), objeto ausente
 mesclada falham fechado com `inspection-error`, sem seguir links nem citar caminho. A contagem é a de objetos lidos;
 "0 item(s) checked" só aparece quando o índice não tem conteúdo a inspecionar (por exemplo, só remoções).
 A enumeração usa plumbing (`git diff-index --cached --ignore-submodules=none` contra HEAD ou contra a árvore vazia
-sem HEAD), imune a `diff.ignoreSubmodules` e a `ignore = all` em `.gitmodules`. Todas as chamadas Git do gate usam
+somente quando `HEAD` aponta diretamente para uma branch local que o Git confirma inexistente), imune a `diff.ignoreSubmodules` e a `ignore = all` em `.gitmodules`. Todas as chamadas Git do gate usam
 `GIT_NO_REPLACE_OBJECTS=1`: `refs/replace` não substitui o que é lido no índice, nos commits ou no histórico.
 Mensagens são inspecionadas integralmente, incluindo linhas iniciadas por # que Git pode persistir com -F/verbatim.
+
+No primeiro commit, o gate de desenvolvimento precisa de `git show-ref --exists` (Git 2.43+) para confirmar que
+a branch ainda não existe. Sem essa opção, a inspeção para com código 2; não presume que a árvore esteja vazia.
+Essa exigência não se aplica a commits com `HEAD` válido nem à instalação ou ao uso do produto pelo integrador.
 
 AGENTS.md histórico não é exportado: atualização protegida pendente. Nenhum arquivo alternativo de instruções
 foi criado para contornar a proteção. As regras normativas de segurança estão nas ADRs e nos controles qualificados.

@@ -7,6 +7,8 @@ pre-commit hook would run it (no arguments: staged mode).
 from __future__ import annotations
 
 import os
+import shlex
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -258,6 +260,53 @@ def test_history_ignores_replace_objects(repo: Path, denylist: Path) -> None:
     r = run(repo, denylist, "--history")
     assert r.returncode == 1, r.stdout + r.stderr
     assert MARKER not in r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("layout", ["branch", "packed", "detached"])
+def test_missing_head_object_is_not_an_unborn_branch(repo: Path, denylist: Path, layout: str) -> None:
+    """A damaged disposable repo must report an inspection error, even with a clean index."""
+    _commit(repo)
+    oid = _head(repo)
+    if layout == "packed":
+        _git(repo, "pack-refs", "--all")
+    elif layout == "detached":
+        _git(repo, "checkout", "--detach", "-q", "HEAD")
+    obj = repo / ".git" / "objects" / oid[:2] / oid[2:]
+    obj.rename(repo.parent / "unavailable-commit")
+    _assert_redacted_failure(run(repo, denylist), oid, str(repo))
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX refs can contain non-UTF-8 bytes")
+def test_unborn_branch_preserves_non_utf8_ref(repo: Path, denylist: Path) -> None:
+    ref = os.fsdecode(b"refs/heads/synthetic-\xff")
+    _git(repo, "check-ref-format", ref)
+    _git(repo, "symbolic-ref", "HEAD", ref)
+    (repo / "clean.md").write_text("clean\n")
+    _git(repo, "add", "clean.md")
+    r = run(repo, denylist)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "sanitization OK (1 item(s) checked)" in r.stdout
+
+
+def test_first_commit_without_ref_existence_capability(
+    repo: Path, denylist: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Simulate only Git's unsupported-option status; delegate all other commands to real Git."""
+    real_git = shutil.which("git")
+    assert real_git
+    shim = tmp_path / "git"
+    shim.write_text(
+        '#!/bin/sh\nif [ "$1" = show-ref ] && [ "$2" = --exists ]; then\n'
+        '  printf "synthetic git diagnostic: %s\\n" "$3" >&2\n  exit 129\nfi\n'
+        f'exec {shlex.quote(real_git)} "$@"\n'
+    )
+    shim.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    (repo / "clean.md").write_text("clean\n")
+    _git(repo, "add", "clean.md")
+    r = run(repo, denylist)
+    _assert_redacted_failure(r, "refs/heads/main", "synthetic git diagnostic", str(repo))
+    assert "Git 2.43+" in r.stderr and "show-ref --exists" in r.stderr
 
 
 def test_unborn_repository_compares_against_empty_tree(repo: Path, denylist: Path) -> None:

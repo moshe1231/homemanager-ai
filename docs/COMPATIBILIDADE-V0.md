@@ -26,7 +26,19 @@ Candidato de código: `e5f1804f3e2409ed20b0f80225784ecadd729c23`. Instalação a
 
 Nos três ambientes isolados, as nove operações da CLI mais a revalidação do export tiveram código de saída zero e stdout idêntico **por comando nesta revisão**. A demonstração propôs duas operações e preservou 64 eventos, sem efeito físico. Os comandos foram iniciados pelo ensaio, não por agentes. A inferência continua pendente nos três clientes. Execução local da CLI não torna offline a inferência de um provedor escolhido pelo integrador.
 
-## Matriz de alcance
+## CP23 — atualização de campo no candidato `6876f9a`
+
+O mantenedor confirmou no M5 ARM64, com dependências locais, instalação standalone, inventário, análise, plano, validação, relatório, atualização idempotente e os três adaptadores apontando para a mesma skill. O resultado reproduziu o plano de referência Linux (`8d673e283864095e3348a0dae3bfc3211895657326bff1d0ed04af578e479dda`): 2 operações propostas, 64 eventos preservados e nenhum efeito físico. A instalação em `/private/tmp` funcionou; o caminho com a ACE `group:everyone deny delete` foi recusado **nessa revisão**. Não usar uma pasta temporária como solução de instalação permanente.
+
+O Seatbelt executou a CLI e conteve escrita no ensaio, mas permitiu leitura externa. Uma segunda conta no grupo `staff` não isolou os dados como exigido. Portanto, não entregar segredos, dados pessoais ou gabaritos a uma sessão por presumir que seu workspace restringe todas as leituras. Não é necessário reproduzir o ensaio no Mac pessoal. Na VPS, `CP23-ENV-CODEX-BWRAP` designa a recusa de criar um namespace antes do shell: houve inferência do Codex e pedidos de ferramentas, mas nenhuma invocação da CLI pelo modelo naquela rodada. A avaliação do plano pela CLI não é uma demonstração do agente.
+
+## Resultado funcional posterior ao CP23
+
+**Codex CLI 0.172.0:** o modelo leu a skill e escolheu consultas em sete turnos sobre a CLI instalada de `6876f9a`, pela [rota de ferramentas do app-server](MCP-LOCAL.md), não pelo shell/TUI. Foram 18 chamadas, 21 processos da CLI e nenhum efeito físico. Houve revalidação do export pela entrada padrão. O relatório do modelo confundiu 19 registros de achado com 17 teclas distintas; não se qualifica automaticamente a síntese. Em dois dos seis negativos o modelo respondeu a partir dos dados da mesma conversa sem nova chamada. A recusa da CLI nesses casos é evidência separada. A falha anterior de namespace continua registrada, não foi corrigida por alteração da VPS. O launcher e a skill revisada nesta árvore não são os bytes usados nessa inferência.
+
+**Claude Code e Hermes:** [contratos de registro e roteamento](CLIENTES-SECUNDARIOS.md), sem inferência e sem rota de modelo dedicada disponível para esses dois clientes. Nenhuma conclusão transferida do Codex.
+
+## Matriz de alcance (histórico CP22; para o M5 ver atualização CP23 acima)
 
 As 40 combinações estudadas no realinhamento são 8 superfícies × 5 ambientes do operador, não quarenta homologações. Linux local, Linux no WSL2 e Hermes hospedado para um operador remoto não são a mesma configuração. A orientação para executar o ensaio Apple Silicon está em [INSTALL-PREVIEW](INSTALL-PREVIEW.md).
 

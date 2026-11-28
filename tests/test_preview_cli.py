@@ -336,6 +336,27 @@ def test_human_ordered_transitions_and_rooms(invoke, fixture_intent, command):
     )
 
 
+def test_analysis_counts_findings_and_affected_keys_separately(invoke):
+    rc, out, err = invoke("analyze", "--json")
+    assert rc == 0 and not err
+    doc = json.loads(out)
+    rows = doc["findings"]
+    counts = doc["finding_counts"]
+    assert counts["records"] == len(rows) == 19
+    assert counts["distinct_buttons"] == len({(r["keypad_id"], r["button"]) for r in rows}) == 17
+    rc, human, err = invoke("analyze")
+    assert rc == 0 and not err and "19 achados em 17 teclas distintas" in human
+
+
+def test_human_inventory_names_hardware_and_distinguishes_events_from_actions(invoke):
+    rc, out, err = invoke("inventory")
+    assert rc == 0 and not err
+    assert "HomePads: 6" in out and "KP-SALA-1" in out and "KP-HALL" in out
+    assert "mod-a01" in out and "12 saídas" in out
+    assert "Eventos lógicos no snapshot: 66 (33 de clique, 33 de pressão longa)" in out
+    assert "eventos sem ação" in out  # a slot present in the snapshot is not necessarily programmed
+
+
 def test_human_inventory_separates_unordered_records(invoke):
     rc, out, err = invoke("inventory")
     assert rc == 0 and not err

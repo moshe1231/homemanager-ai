@@ -6,6 +6,11 @@ A homologação manual pelo mantenedor foi encerrada. Preservar o candidato CP22
 
 Ordem atual: entregar melhorias da V0 e preparar incrementos sintéticos não bloqueados da V1, sem promovê-la nem expor execução. A sequência de gates da ADR-0015 e a aprovação fora do chat da ADR-0014 permanecem. Instalação comum não requer a infraestrutura de homologação. Consulta/configuração residencial, publicação, mudança de visibilidade, alteração de perfis de produção, merge e alteração de `AGENTS.md` não estão autorizados neste trabalho. As notas abaixo conservam a situação **histórica** de cada gate.
 
+- **Inventário e leitura sintéticos confirmados; sem acesso a sistemas reais.** [Paridade em 24 capacidades](docs/PARIDADE-FUNCIONAL.md), [qualificação separada por agente](docs/COMPATIBILIDADE-V0.md), [incremento de preparação do broker](docs/CONTRATO-BROKER.md), [condições para laboratório e distribuição](docs/LIBERACAO-E-LAB.md).
+- Codex realizou consultas à CLI instalada por ferramentas do app-server em ambiente de teste. Não equivale ao funcionamento automático da TUI nem qualifica Claude Code ou Hermes por inferência. O quantitativo de achados e o número de teclas afetadas são grandezas diferentes; o erro da resposta do modelo e os resultados negativos estão preservados.
+
+## Histórico de qualificação
+
 SP01 encerrada. Gate B aprovado pelo mantenedor após terceira revisão independente.
 R01 a R10 e N01 encerrados. Critérios 1–6 e 8 PASS; critério 7 PARTIAL aceito sem inspeção adicional.
 Python 3.12 e 3.14 qualificados: 520 testes por runtime, incluindo 96 do scanner, mais 23 contratos Hermes (543 casos distintos).

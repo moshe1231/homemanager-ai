@@ -233,6 +233,12 @@ def _result(options: Options) -> dict[str, Any]:
     if exported is not None and _wire(exported) != _wire(_export(preview)):
         raise CliError("PLAN_MISMATCH", 3)
     fields = {key: preview[key] for key in _COMMANDS[options.command][1]}
+    if options.command == "analyze":
+        findings = fields["findings"]
+        fields["finding_counts"] = {
+            "records": len(findings),
+            "distinct_buttons": len({(row["keypad_id"], row["button"]) for row in findings}),
+        }
     if options.command == "inventory" and "positions" in preview:
         fields["positions"] = preview["positions"]
         fields["snapshot"] = preview["snapshot"]
@@ -263,12 +269,29 @@ def _human(doc: dict[str, Any]) -> str:
             for device in inv["devices"]:
                 if device["environment_id"] == env["environment_id"]:
                     lines.append(f"  {device['device_id']} — {device['name']}")
+        for module in inv["modules"]:
+            lines.append(
+                f"{module['module_id']} — {module['name']}: "
+                f"{len(module['inputs'])} entradas; {module['outputs']} saídas."
+            )
+        if "snapshot" in doc:
+            states = doc["snapshot"]["states"]
+            clicks = sum(s["key_event"]["event"] == "click" for s in states)
+            holds = sum(s["key_event"]["event"] == "hold" for s in states)
+            empty = sum(not s["actions"]["actions"] for s in states)
+            lines.append(
+                f"Eventos lógicos no snapshot: {len(states)} ({clicks} de clique, {holds} de pressão longa); "
+                f"{empty} eventos sem ação."
+            )
         if "positions" in doc:
+            pads = dict.fromkeys(p["keypad_id"] for p in doc["positions"])
+            lines.append(f"HomePads: {len(pads)} — {', '.join(pads)}")
             ordered = sum(p["position"] is not None for p in doc["positions"])
             lines.append(f"Posições em ordem física: {ordered}")
             lines.append(f"Registros sem ordem física: {len(doc['positions']) - ordered}")
     elif command == "analyze":
-        lines.append(f"Pendências: {len(doc['findings'])}")
+        counts = doc["finding_counts"]
+        lines.append(f"Pendências: {counts['records']} achados em {counts['distinct_buttons']} teclas distintas.")
         lines.extend(f"- {f['keypad_id']}, botão {f['button']}: {f['reason']}" for f in doc["findings"])
     elif command == "plan":
         lines.append(f"Operações propostas: {len(doc['plan']['operations'])}; exclusões: {len(doc['exclusions'])}.")

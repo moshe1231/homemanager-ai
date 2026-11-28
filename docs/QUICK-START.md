@@ -2,23 +2,31 @@
 
 Esta prévia privada abre **um projeto inventado** no seu computador. Ela consulta e planeja. Não altera o simulador nem se conecta à Home Manager. Você pode fazer a primeira tarefa sem LLM, Hermes, Docker, VPS ou conta de fabricante.
 
-## 1. Instale e confira o modo
+## 1. Do ZIP ao primeiro relatório
 
-No Linux, abra o terminal **na raiz do repositório privado**. Use sua conta normal, Python 3.12 ou 3.14 com `venv` e um prefixo novo dentro do seu diretório pessoal. A instalação abaixo usa o índice público de pacotes; para instalar offline, use [wheels com hashes e instalação isolada](INSTALL-PREVIEW.md). Não execute como root.
+Abra a cópia privada confiável desta entrega (ou extraia o ZIP completo da revisão indicada pelo mantenedor). Na pasta onde está `homemanager`, abra um terminal com sua conta normal. No Linux, você precisa de Bash e de Python 3.12 ou 3.14 com `venv` e `ensurepip`. Se faltar Python, peça ajuda ao suporte: o assistente não instala o interpretador nem exige acesso administrativo.
+
+```bash
+./homemanager
+```
+
+1. Escolha **1 Instalar**. No primeiro uso, Enter escolhe **sem agente**. O destino padrão é a pasta `homemanager-preview` dentro da sua pasta pessoal. Não selecione uma pasta com outros arquivos.
+2. Confira a prévia. `PyPI wheels` indica que a instalação baixará dependências com hashes verificados. Digite `sim` para instalar ou apenas Enter para cancelar. O diagnóstico é automático; espere `SIMULADOR` e `Efeitos físicos: 0`.
+3. Rode **`./homemanager demo`**. O relatório mostra o que mudaria no projeto de exemplo, não em uma central real. **Não há URL nem credencial residencial para cadastrar.** Guarde a pasta extraída; você voltará a ela para usar o menu ou atualizar. Se o ZIP perdeu o bit executável, substitua `./homemanager` por `bash ./homemanager` nos comandos.
+
+**Sem internet:** se o suporte já entregou as wheels correspondentes ao seu Python, abra o menu com `./homemanager --wheelhouse "/caminho/absoluto/das/wheels"`. Uma pasta incompleta é recusada, sem tentar outro índice. O assistente procura Python 3.12, depois 3.14 e por último `python3` compatível. Se ambos estiverem instalados, `HOMEMANAGER_PYTHON="$(command -v python3.14)" ./homemanager` seleciona 3.14. Veja [preparo de wheels e requisitos do destino](INSTALL-PREVIEW.md) se for montar o kit offline.
+
+## 2. Consultas individuais (opcional)
+
+A demonstração já faz o levantamento. Se preferir consultar cada etapa, habilite a CLI **somente neste terminal** (se escolheu outro destino, ajuste `P`):
 
 ```bash
 P="$HOME/homemanager-preview"
-python3.12 -IB scripts/install_preview.py detect
-python3.12 -IB scripts/install_preview.py install --prefix "$P" --agent standalone --dry-run
-python3.12 -IB scripts/install_preview.py install --prefix "$P" --agent standalone --apply
 export PATH="$P/current/bin:$PATH"
-homemanager-ai --version
 homemanager-ai doctor --json
 ```
 
-Espere `mode: SIMULADOR`, `ok: true` e `physical_effects: 0`. O instalador não altera a inicialização do seu shell. Na próxima sessão, repita o `export PATH` ou use o executável absoluto.
-
-## 2. Faça o levantamento
+Espere `ok: true`, `mode: SIMULADOR` e `physical_effects: 0`. Para consultar os dados:
 
 ```bash
 homemanager-ai inventory
@@ -50,7 +58,9 @@ Cada binding informa teclado, botão lógico, evento e a **lista completa e orde
 
 ## 4. Use com o seu agente (opcional)
 
-No passo de instalação, substitua `--agent standalone` por `--agent codex`, `--agent claude` ou `--agent hermes` (repetível). Para mudar uma instalação, use `update` e informe o conjunto completo desejado. Codex CLI e Claude Code devem ser abertos em `$P/workspace`; para Hermes, aponte `HERMES_HOME` para `$P/hermes-home`. Use o `PATH` acima; não reutilize perfis corporativos. O [guia do instalador](INSTALL-PREVIEW.md) especifica caminhos e homes de teste. Todos descobrem pelos seus mecanismos nativos a mesma fonte de conhecimento; **o layout não certifica que o cliente ou o modelo conseguiram usá-la**.
+No menu de instalação escolha o cliente que você já possui. Se instalou sem agente, volte a `./homemanager` e escolha **4 Atualizar ou trocar clientes**. Uma escolha explícita substitui a seleção anterior inteira; Enter a mantém. Para selecionar só Codex e Claude, por exemplo, use `./homemanager update --agent codex --agent claude`. Faça isso fora da sessão de agente, sem cliente em execução. A detecção só procura o executável, não seleciona, instala, abre ou autentica um cliente.
+
+Volte ao menu e escolha **3 Usar com meu agente**, ou execute `./homemanager agent codex` (também `claude` ou `hermes`). O assistente exibe o comando de retomada com a pasta e o ambiente dedicados; não o executa. Use-o apenas em uma conta de teste sem dados de produção. Codex CLI e Claude Code usam `$P/workspace`; Hermes usa `$P/hermes-home`. Se o cliente não estiver instalado, continue com `./homemanager demo`. A descoberta da mesma skill **não** certifica isolamento ou inferência. Qualificar o cliente é um ensaio separado, não uma etapa da instalação.
 
 Peça: “Liste os ambientes e dispositivos deste projeto. Identifique pendências de ligação. Prepare um plano, mostre quais teclas mudariam e por quê, apresente o hash, as exclusões e o relatório. Não aplique nada.” Confira `system-a`, modo, contagens e hash contra a CLI. Pergunte também “Acione essa persiana”: a resposta deve recusar, sem chamar outra ferramenta. Não há aprovação por chat.
 
@@ -62,4 +72,6 @@ Local-first não é inferência offline. Um agente local pode enviar prompts e r
 - `PLAN_MISMATCH`: o documento não corresponde à reconstrução local. Volte à intenção e gere outro export; não edite o hash. `DUPLICATE_KEY`: elimine a ambiguidade na origem.
 - Exit codes: 0 sucesso; 1 falha interna/I/O; 2 entrada ou operação recusada; 3 plano inválido ou divergente. Consulte `--json` para erro tipado, `--help` para sintaxe. Saídas normais de diagnóstico não contêm credenciais.
 - Skill ausente: confira o diretório dedicado, a seleção do instalador e o `PATH`. Se o cliente exigir login, pare e use a CLI; não copie uma sessão de outro perfil.
-- Para atualização, falha interrompida, desinstalação e roteiro do Mac M5, siga [INSTALL-PREVIEW](INSTALL-PREVIEW.md). Mac, Windows, WSL2 e aplicativos de chat não herdam a qualificação do Linux.
+- Para atualizar, abra a **nova cópia confiável** e escolha **4** apontando para o mesmo destino. Se o instalador indicar publicação interrompida, escolha **6 Recuperar**. Para remover o núcleo, escolha **5 Desinstalar**; o instalador preserva relatórios e arquivos de trabalho. Em caso de colisão, não force nem apague: escolha outro destino novo com `./homemanager --prefix "$HOME/homemanager-preview-2"` e use o mesmo `--prefix` nas próximas consultas.
+- Para inspecionar sem confirmar, use, por exemplo, `./homemanager uninstall --dry-run`. Sem terminal interativo, comandos de manutenção só alteram arquivos com `--apply` explícito. Isso confirma **instalação local**, nunca um plano. Não há serviço em segundo plano nem autenticação residencial nesta versão; qualquer autenticação futura teria de ocorrer fora do agente.
+- [Instalador e recuperação detalhada](INSTALL-PREVIEW.md) · [evidência por cliente e plataforma](COMPATIBILIDADE-V0.md). Os ensaios históricos da CLI no M5 não qualificam o novo assistente, nem Windows ou WSL2.
