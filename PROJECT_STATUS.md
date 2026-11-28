@@ -1,6 +1,10 @@
 # Estado do projeto
 
-## Entrega ao integrador — trabalho em andamento
+## Produto atual: uma skill no agente do integrador
+
+A [ADR-0016](docs/adr/0016-skill-nativa.md) fixa a entrega: uma skill pessoal no Codex CLI, Claude Code ou Hermes; simulador, motor e ponte são opcionais. O [README](README.md) é a entrada para instalação, primeira tarefa e remoção. O integrador pode trabalhar a partir de uma ficha de levantamento que esteja autorizado a compartilhar. Isso não conecta o agente à central. O uso operacional da referência original não é uma qualificação da distribuição privada para login, escrita, teste físico ou restauração. Não há solicitação de nova bancada nem homologação manual pelo proprietário.
+
+## Histórico da prévia CP22/CP23
 
 A homologação manual pelo mantenedor foi encerrada. Preservar o candidato CP22/CP23 `6876f9afa338a7aa4388fa1c23c3187097745fb1` e os PRs 1 e 2. O mantenedor confirmou no M5 ARM64 o standalone, wheels locais, CLI, plano, relatório, atualização idempotente, três adaptadores com a mesma skill e CLI sob Seatbelt. A leitura externa não foi contida no ensaio; isso **não** qualifica o isolamento do cliente nem a inferência. Na VPS, o cliente Codex chegou ao executor, mas o namespace interno foi recusado antes do shell; nenhum comando do produto foi executado pelo modelo naquela rodada. Nenhuma dessas limitações reprova o núcleo.
 

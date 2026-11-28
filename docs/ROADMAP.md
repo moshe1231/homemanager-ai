@@ -1,6 +1,10 @@
 # Roadmap e gates
 
-## Realinhamento HomeManager AI — decisão CP22
+## Produto distribuído: skill nativa
+
+A entrega privada é a skill instalada no agente escolhido, com conhecimento compartilhado, exemplos e ferramentas locais. Seu aceite cobre instalação, repetição, atualização, remoção, integridade e o comportamento documentado sobre fichas fornecidas. Não depende de laboratório residencial, inferência dos três modelos, broker ou simulador. Licenciamento e publicação continuam decisões separadas. As condições de consulta e escrita **direta** só se aplicam se essa capacidade for oferecida; um relatório de dados fornecidos não as satisfaz. Ver [ADR-0016](adr/0016-skill-nativa.md).
+
+## Histórico do realinhamento — decisão CP22
 
 Preservar SP00/SP01 e os Gates A/B. A sequência abaixo não muda um gate aprovado; só a V0 está autorizada. Sob a [ADR-0015 aceita](adr/0015-nucleo-compartilhado-local-first.md), separar entregas sintéticas de habilitação real. O detalhamento anterior permanece como referência de rastreabilidade.
 

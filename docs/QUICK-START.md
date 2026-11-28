@@ -1,5 +1,7 @@
 # Primeira tarefa: o que mudaria no HomePad da sala?
 
+**Quer instalar a skill no seu agente?** Comece pelo [README principal](../README.md). Este guia é do simulador opcional.
+
 Esta prévia privada abre **um projeto inventado** no seu computador. Ela consulta e planeja. Não altera o simulador nem se conecta à Home Manager. Você pode fazer a primeira tarefa sem LLM, Hermes, Docker, VPS ou conta de fabricante.
 
 ## 1. Do ZIP ao primeiro relatório

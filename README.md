@@ -1,58 +1,47 @@
 # HomeManager AI
 
-Veja como ficaria a programação de um HomePad **sem tocar em uma residência**. Esta prévia privada consulta um projeto fictício, compara as teclas e mostra um relatório. Não existe uma central para configurar nesta versão: não informe URL, usuário, senha ou token. Integração comunitária independente, sem SaaS e sem afiliação ou aprovação do fabricante.
+[English](README.en.md) · [Guia de campo](skills/homemanager-ai/references/field-guide.md) · [Capacidades e limites](docs/DISTRIBUICAO-SKILL.md)
 
-English: An independent community AI integration for Home Manager professionals, designed for project engineering, programming, auditing and technical documentation across multiple AI agents. Intended for open-source distribution after licensing and authorization; not an official manufacturer product.
+Use o agente que você já tem para levantar HomePads, comparar a programação registrada com a desejada e documentar o que deve permanecer igual. A skill analisa uma ficha autorizada do seu sistema ou um exemplo fictício. **Ela não entra na central, não programa teclas e não aciona dispositivos.** O simulador é opcional. Não há conta do projeto, assinatura, serviço de fundo ou VPS obrigatória.
 
-Um núcleo, instalação local e agentes à escolha do integrador. A V0 privada de consulta e planejamento em simulador foi autorizada no CP22. Autorização não é homologação. Veja a [decisão local-first](docs/adr/0015-nucleo-compartilhado-local-first.md).
+## Instalar: copie apenas o comando do seu agente
 
-## Começar pelo assistente local
+No computador em que roda o agente, use sua conta normal e um terminal `sh`, Bash ou zsh. É preciso ter `python3` (3.9+), `shasum` e a [CLI do GitHub](https://cli.github.com/). Como o repositório é privado, sua conta GitHub precisa de acesso de leitura; se ainda não entrou, execute `gh auth login --hostname github.com --web` uma vez. Isso autentica **no GitHub**, não no HomeManager. Nunca cole credenciais em um pedido ao agente. Os comandos usam o identificador estável deste repositório, uma revisão fixa e SHA-256 antes de executar o instalador. Não é preciso clonar, instalar pacotes Python nem usar `sudo`.
 
-1. **Obtenha a pasta completa** desta entrega com o mantenedor. Se receber um link privado do GitHub, confira se ele indica a revisão exata combinada (não `main`); no navegador, use **Code → Download ZIP**, extraia tudo e abra um terminal na pasta que contém o arquivo `homemanager`. Não é preciso usar Git. O commit anterior `6876f9afa338a7aa4388fa1c23c3187097745fb1` é a referência do instalador, **não contém este assistente**. Não há release pública.
-2. **Execute `./homemanager`**. Se o ZIP perdeu a permissão de execução, use `bash ./homemanager`. Escolha **1 Instalar** e pressione Enter para continuar sem agente. O assistente mostra o destino e o que vai instalar. Digite `sim` para confirmar; Enter cancela. Espere **SIMULADOR | Diagnóstico** e **Efeitos físicos: 0**.
-3. **Execute `./homemanager demo`** na mesma pasta para ver ambientes, pendências, plano e relatório. Para voltar outro dia, reabra essa pasta e use o mesmo comando. Não é preciso ativar ambiente virtual nem alterar o shell.
+### Codex CLI
 
-Use sua conta normal, sem `sudo`, com Bash e CPython **3.12 ou 3.14** com `venv` e `ensurepip`. O instalador obtém dependências verificadas do PyPI, ou usa uma pasta offline fornecida pelo suporte. Sem conta de IA, Hermes, VPS ou daemon. Linux é o caminho ensaiado do assistente; o [ensaio anterior no M5](PROJECT_STATUS.md) não qualifica o launcher novo.
+```sh
+(set -eu; r=6171421beb8a72a3857cd153430535cab1143a70; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' cbef92a8d9f07ce2ced98b809dfd153a365b3e1b3a7313658d0c0d6efac0980e "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
+```
 
-**Quer usar um agente que já possui?** No menu, escolha Codex CLI, Claude Code ou Hermes durante a instalação (ou **4 Atualizar**). Depois use **3 Usar com meu agente** para ver onde abrir o cliente. O assistente não abre o agente nem faz login. A CLI e os agentes selecionados compartilham um só núcleo; nenhum exige os outros. Autenticação residencial futura teria de acontecer fora do agente, sob autorização separada; não há etapa de login da residência nesta prévia.
+### Claude Code
 
-[Primeira tarefa (pt-BR)](docs/QUICK-START.md) · [Quick Start (English)](docs/QUICK-START.en.md) · [Instalação, agentes e recuperação](docs/INSTALL-PREVIEW.md) · [Compatibilidade efetivamente ensaiada](docs/COMPATIBILIDADE-V0.md).
+```sh
+(set -eu; r=6171421beb8a72a3857cd153430535cab1143a70; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' cbef92a8d9f07ce2ced98b809dfd153a365b3e1b3a7313658d0c0d6efac0980e "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
+```
 
-A CLI instalada se chama `homemanager-ai`; o assistente usa o [instalador existente](scripts/install_preview.py) e essa CLI, sem instalar serviços. A [skill única](skills/homemanager-ai/SKILL.md) ensina os mesmos comandos. Instalar o software não aprova um plano. Testes de isolamento de clientes, inferência e homologação são trabalho separado de QA, não passos da instalação comum.
+### Hermes Agent
 
-## Estado qualificado da fundação (SP01)
+```sh
+(set -eu; r=6171421beb8a72a3857cd153430535cab1143a70; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com -H "Accept: application/vnd.github.raw+json" "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" >"$f"; printf '%s  %s\n' cbef92a8d9f07ce2ced98b809dfd153a365b3e1b3a7313658d0c0d6efac0980e "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
+```
 
-SP01 encerrada; Gate B aprovado pelo mantenedor após revisão independente.
-Python 3.12 e 3.14 qualificados: 520 testes por runtime, incluindo 96 do scanner,
-mais 23 contratos Hermes (543 casos distintos). Python 3.11 ainda não qualificado.
-Núcleo com 100% de linhas e 315/316 ramos; política 64/64 ramos.
-Baseline de produção PARTIAL aceita, sem ampliar inspeção de Vault ou outros projetos.
-SP02 não autorizada. Esta árvore tem histórico novo; evidências originais ficam privadas.
+## Primeira tarefa
 
-Implementado: domínio tipado, schemas, canonicalização restrita, política determinística,
-auditoria encadeada, contratos, lease em memória e simulador sintético.
-Não implementado: broker isolado, credenciais/sessões reais, fator humano, aprovação
-persistente, executor real, adaptador web ou plugin de produto. O harness não é o plugin.
+Abra uma **nova sessão normal** do seu agente e peça:
 
-## Segurança
+> Use a skill homemanager-ai e a ficha de exemplo instalada. Liste os HomePads; para cada botão, separe clique e pressão longa. Mostre o que ficaria preservado, o que mudaria e o que precisa de confirmação. Não execute alterações.
 
-Somente leitura por padrão, operação desconhecida negada, catálogo sem acionamento físico.
-CHAT sempre negado; WEB não qualificado. A CLI futura do broker exigirá fator humano
-independente; UID, terminal ou TTY/PTY isoladamente não provam aprovação.
-Não fornecer códigos secretos ao chat ou a modelos.
+Para seu projeto: «Oriente o levantamento de um ambiente pela interface que já utilizo» ou «Com este resumo autorizado, compare as ações atuais e pretendidas de iluminação e cortina e gere uma tabela de entrega». O [guia](skills/homemanager-ai/references/field-guide.md) explica como registrar observações. O [analisador local](skills/homemanager-ai/scripts/field_report.py) também funciona sem modelo: não envie fichas, backups ou identificadores privados a um provedor. Leia a saída localmente e compartilhe apenas o trecho aprovado. Uma proposta não é uma gravação; verificá-la na instalação exige uma nova leitura independente.
 
-## Desenvolvimento
+## Atualizar ou desinstalar
 
-Ver [DEVELOPMENT](docs/DEVELOPMENT.md), [ARCHITECTURE](docs/ARCHITECTURE.md),
-[SECURITY](docs/SECURITY.md), [TESTING](docs/TESTING.md), [ADRs](docs/adr/README.md),
-[ROADMAP](docs/ROADMAP.md), [BACKLOG](docs/BACKLOG.md) e [PROJECT_STATUS](PROJECT_STATUS.md).
-Especificações planejadas preservadas em [PRODUCT](docs/PRODUCT.md),
-[PROGRAMMING-ENGINE](docs/PROGRAMMING-ENGINE.md), [DOCUMENTATION-ENGINE](docs/DOCUMENTATION-ENGINE.md),
-[GATEWAYS](docs/GATEWAYS.md) e [HERMES-COMPATIBILITY](docs/HERMES-COMPATIBILITY.md).
+- **Repetir:** o mesmo comando confere os arquivos e não reescreve uma instalação íntegra da mesma revisão.
+- **Atualizar:** copie o comando do README da nova revisão aprovada para o mesmo agente e perfil. Não altere apenas o SHA: a soma do instalador também está fixada. Não há atualização silenciosa a partir de `main`.
+- **Remover:** use o comando da revisão instalada e troque apenas `install codex` por `uninstall codex`, `install claude` por `uninstall claude` ou `install hermes` por `uninstall hermes`. A linha baixa o instalador verificado; se já tiver essa cópia local verificada, a remoção em si funciona offline. O instalador só retira a pasta da skill que reconhece pelo recibo e pelos hashes. Se houver arquivos alterados, estranhos ou transação interrompida, ele para. Não apague a pasta à força. Guarde fichas de trabalho fora dela.
 
-## Licença e distribuição
+## O que é instalado e o que não é
 
-Nenhuma licença foi concedida nesta preparação. Apache-2.0 é candidata, não aprovada.
-BL-112 e LEGAL-01 permanecem abertas; LAB-01 exige laboratório expressamente autorizado.
-Não distribuir componentes de terceiros nem detalhes internos do fabricante sem autorização.
-O primeiro push privado do candidato e a renomeação do mesmo repositório foram verificados. O CP22 permite branches sanitizadas e PRs privados, não push direto em main, release pública ou uso real.
+Apenas a [skill](skills/homemanager-ai/SKILL.md), o guia, [um exemplo](skills/homemanager-ai/examples/survey.csv), o analisador e os [avisos](skills/homemanager-ai/NOTICE.md), mais um recibo local. Codex usa `~/.agents/skills`, Claude usa `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills` e Hermes usa `${HERMES_HOME:-$HOME/.hermes}/skills`. Para Hermes em outro computador, o comando pertence ao ambiente do perfil que executa o agente, não ao terminal do cliente de chat. Não edita configurações, permissões existentes, credenciais nem skills de terceiros.
+
+[Compatibilidade por cliente](docs/DISTRIBUICAO-SKILL.md) · [Simulador opcional](docs/QUICK-START.md) · [Paridade funcional](docs/PARIDADE-FUNCIONAL.md) · [Decisão de escopo](docs/adr/0016-skill-nativa.md) · [Licença e avisos](LICENSE.md). Avaliação privada; sem licença aberta concedida e sem endosso do fabricante.

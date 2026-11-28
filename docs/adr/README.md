@@ -22,4 +22,6 @@ há condição pendente.
 
 [ADR-0015 — Núcleo compartilhado local-first](0015-nucleo-compartilhado-local-first.md): **Aceita no CP22**, substitui parcialmente 0002/0004 e realinha a prioridade de interfaces sem suprimir a fronteira de acesso real da ADR-0014.
 
+[ADR-0016 — Distribuição como skill nativa](0016-skill-nativa.md): a instalação da skill pessoal não exige o simulador, uma central ou infraestrutura própria. Limites de acesso e aprovação de escrita continuam vigentes.
+
 Modelo: Contexto · Alternativas · Decisão · Consequências. Uma ADR aceita só é alterada por outra ADR que a substitua.

@@ -123,7 +123,7 @@ for V in "${PYS[@]}"; do
     "$VP/python" -IB scripts/install_preview.py requirements > "$ART/preview-pins-$TAG.txt"
     "$VP/python" -m pip download --only-binary=:all: --require-hashes -r "$ART/preview-pins-$TAG.txt" -d "$WHEELS"
   fi
-  LINT=(src tests spikes scripts/install_preview.py scripts/export_fixtures.py scripts/export_schemas.py scripts/contract_vectors.py)
+  LINT=(src tests spikes scripts/install_preview.py scripts/install_skill.py skills/homemanager-ai/scripts/field_report.py scripts/export_fixtures.py scripts/export_schemas.py scripts/contract_vectors.py)
   "$VP/ruff" check "${LINT[@]}" || fail "[$TAG] ruff check"
   "$VP/ruff" format --check "${LINT[@]}" || fail "[$TAG] ruff format"
   "$VP/mypy" || fail "[$TAG] mypy --strict"

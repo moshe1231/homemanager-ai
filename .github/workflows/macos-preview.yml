@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/macos-preview.yml'
       - 'scripts/install_preview.py'
+      - 'scripts/install_skill.py'
+      - 'distribution/skill-manifest.json'
+      - 'tests/test_native*.py'
       - 'tests/test_preview_install*.py'
       - 'requirements/dev-py312.lock'
       - 'skills/homemanager-ai/**'
@@ -30,6 +33,8 @@ jobs:
         with:
           python-version: '3.12'
           architecture: arm64
+      - name: Personal skill installation in disposable homes (no network or agent accounts)
+        run: python3 -IB tests/test_native_skill_install.py
       - name: Native ACL preflight and local-wheel installation
         shell: bash
         run: |

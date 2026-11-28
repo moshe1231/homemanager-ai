@@ -1,5 +1,7 @@
 # First task: what would change on the living-room keypad?
 
+**Looking to install the skill in your own agent?** Start with the [English README](../README.en.md). This page covers the optional simulator, not the normal installation.
+
 This private preview reads one fictional project, `system-a`. There is **no home controller to configure**: do not enter a residential URL, login or token. No devices are operated. You can complete the task without an AI account, Hermes, Docker, a VPS or administrator privileges.
 
 ## Install and try it

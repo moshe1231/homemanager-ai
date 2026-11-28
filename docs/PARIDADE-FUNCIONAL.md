@@ -1,5 +1,7 @@
 # Paridade funcional — referência operacional × HomeManager AI
 
+**Qual versão esta matriz descreve?** A comparação abaixo trata do motor opcional em simulador. Para saber o que é instalado diretamente no seu agente e o que pode ser analisado a partir de uma ficha autorizada, veja o [README](../README.md) e o [guia de campo](../skills/homemanager-ai/references/field-guide.md). Analisar uma ficha não comprova descoberta, leitura autenticada, gravação ou verificação do estado atual da central.
+
 **Resultado:** a V0 permite ler uma instalação fictícia e explicar como sua programação *mudaria*. Não conecta uma conta, não grava o plano e não confirma o resultado em campo. Em particular, uma diferença prevista não é uma releitura após gravação, e um snapshot de eventos não é um backup restaurável.
 
 Base de comparação: núcleo e CLI da revisão `b40dffb`, com o projeto sintético que acompanha essa revisão. A coluna **Original** descreve a referência operacional anterior, examinada estaticamente; não descreve o produto nem o conjunto de recursos do fabricante. As chaves PF ligam cada linha ao mapa de provas mantido em privado. Não são identificadores de instalação.
