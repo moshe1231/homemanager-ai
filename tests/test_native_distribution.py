@@ -67,8 +67,12 @@ def test_readme_command_installs_real_payload_twice_and_removes(tmp_path, agent)
         encoding="utf-8",
     )
     gh.chmod(0o700)
-    env = {"PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}", "HOME": str(home), "DIST_FIXTURE": str(ROOT),
-           "HOMEMANAGER_AI_SKIP_BROWSER": "1"}
+    env = {
+        "PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}",
+        "HOME": str(home),
+        "DIST_FIXTURE": str(ROOT),
+        "HOMEMANAGER_AI_SKIP_BROWSER": "1",
+    }
 
     def invoke(line, *, corrupt=False):
         run_env = {**env, "BREAK_DOWNLOAD": "1"} if corrupt else env

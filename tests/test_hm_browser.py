@@ -37,7 +37,9 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(
             set(doc), {"schema", "source", "origin", "target", "columns", "rows", "captured_at", "capture_id"}
         )
-        self.assertEqual((doc["schema"], doc["source"], doc["origin"]), (1, "visible-table", "https://portal.example:9443"))
+        self.assertEqual(
+            (doc["schema"], doc["source"], doc["origin"]), (1, "visible-table", "https://portal.example:9443")
+        )
         self.assertRegex(doc["captured_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
 
     def test_rejects_http_duplicate_headers_and_ragged_rows(self):

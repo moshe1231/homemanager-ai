@@ -132,9 +132,15 @@ TABLES_JS = """
 
 
 STEPS = {
-    "goto": ("url",), "snapshot": ("limit",), "tables": ("limit",), "capture": ("file", "table"),
-    "click": ("role", "name", "text"), "fill": ("label", "value"), "select": ("label", "value"),
-    "press": ("key",), "expect_text": ("text",),
+    "goto": ("url",),
+    "snapshot": ("limit",),
+    "tables": ("limit",),
+    "capture": ("file", "table"),
+    "click": ("role", "name", "text"),
+    "fill": ("label", "value"),
+    "select": ("label", "value"),
+    "press": ("key",),
+    "expect_text": ("text",),
 }
 
 
@@ -171,7 +177,9 @@ def execute(page, steps, args, profile, errors) -> int:
                     document = capture_document(page.url, table["target"], table["columns"], table["rows"])
                 except ValueError as exc:
                     return fail("TABLE_UNSUPPORTED", str(exc))
-                Path(options["file"]).write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                Path(options["file"]).write_text(
+                    json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                )
                 results.append({"step": command, "file": options["file"], "rows": len(document["rows"])})
             elif command == "click":
                 if options.get("role") and options.get("name"):
@@ -218,7 +226,9 @@ def run(args: argparse.Namespace) -> int:
         for step in steps:
             name = next(iter(step), None) if isinstance(step, dict) and len(step) == 1 else None
             if name in MUTATING and not args.allow_write:
-                return fail("WRITE_NOT_AUTHORIZED", "repeat with --allow-write only after explicit operator authorization")
+                return fail(
+                    "WRITE_NOT_AUTHORIZED", "repeat with --allow-write only after explicit operator authorization"
+                )
     if args.command in MUTATING and not args.allow_write:
         return fail("WRITE_NOT_AUTHORIZED", "repeat with --allow-write only after explicit operator authorization")
     profile = Path(args.profile).expanduser()
@@ -291,8 +301,15 @@ def run(args: argparse.Namespace) -> int:
                 except ValueError as exc:
                     return fail("TABLE_UNSUPPORTED", str(exc))
                 Path(args.value).write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                return emit({"ok": True, "file": args.value, "rows": len(document["rows"]),
-                             "columns": len(document["columns"]), "target": document["target"]})
+                return emit(
+                    {
+                        "ok": True,
+                        "file": args.value,
+                        "rows": len(document["rows"]),
+                        "columns": len(document["columns"]),
+                        "target": document["target"],
+                    }
+                )
 
             if command == "click":
                 if args.role and args.name:
@@ -324,8 +341,23 @@ def run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("open", "goto", "snapshot", "tables", "capture", "click", "fill",
-                                            "select", "press", "screenshot", "selftest", "run"))
+    parser.add_argument(
+        "command",
+        choices=(
+            "open",
+            "goto",
+            "snapshot",
+            "tables",
+            "capture",
+            "click",
+            "fill",
+            "select",
+            "press",
+            "screenshot",
+            "selftest",
+            "run",
+        ),
+    )
     parser.add_argument("value", nargs="?", help="URL, file or key depending on the command")
     parser.add_argument("--wait", action="store_true")
     parser.add_argument("--url")

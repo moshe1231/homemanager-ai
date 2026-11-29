@@ -67,8 +67,12 @@ class NativeSkillInstall(unittest.TestCase):
         self.gh = bin_dir / "gh"
         self.gh.write_text(f"#!{sys.executable} -I\n{GH}")
         self.gh.chmod(0o700)
-        self.env = {"PATH": str(bin_dir), "HOME": str(self.home), "FIXTURE": str(self.box),
-                    "HOMEMANAGER_AI_SKIP_BROWSER": "1"}
+        self.env = {
+            "PATH": str(bin_dir),
+            "HOME": str(self.home),
+            "FIXTURE": str(self.box),
+            "HOMEMANAGER_AI_SKIP_BROWSER": "1",
+        }
         self.payload = {name: f"synthetic: {name}\n".encode() for name in FILES}
         self.publish(V1, self.payload)
 
@@ -124,8 +128,13 @@ class NativeSkillInstall(unittest.TestCase):
             path = dest / name
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             path.write_bytes(data)
-        receipt = {"schema": 1, "repo_id": 1473915240, "ref": V1, "agent": "codex",
-                   "files": {name: sha(data) for name, data in old.items()}}
+        receipt = {
+            "schema": 1,
+            "repo_id": 1473915240,
+            "ref": V1,
+            "agent": "codex",
+            "files": {name: sha(data) for name, data in old.items()},
+        }
         (dest / ".homemanager-skill-receipt.json").write_text(json.dumps(receipt))
         self.publish(V2, self.payload)
         unrelated = dest / "browser/notes.txt"

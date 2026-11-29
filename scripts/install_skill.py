@@ -339,17 +339,29 @@ def browser_setup(dest):
             subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True, timeout=240, capture_output=True)
         probe = subprocess.run(
             [str(python), "-c", "import importlib.metadata as m; print(m.version('playwright'))"],
-            capture_output=True, text=True, timeout=60, env=env, check=False,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=env,
+            check=False,
         )
         if probe.stdout.strip() != PLAYWRIGHT:
             subprocess.run(
                 [str(python), "-m", "pip", "install", "-q", "--disable-pip-version-check", f"playwright=={PLAYWRIGHT}"],
-                check=True, timeout=900, capture_output=True, env=env,
+                check=True,
+                timeout=900,
+                capture_output=True,
+                env=env,
             )
         executable = find_chromium()
         if not executable:
-            subprocess.run([str(python), "-m", "playwright", "install", "chromium"], check=True, timeout=900,
-                           capture_output=True, env=env)
+            subprocess.run(
+                [str(python), "-m", "playwright", "install", "chromium"],
+                check=True,
+                timeout=900,
+                capture_output=True,
+                env=env,
+            )
             executable = find_chromium()
         config = home / "browser.json"
         fd = os.open(config, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -358,7 +370,10 @@ def browser_setup(dest):
         check = subprocess.run(
             [str(python), str(dest / "scripts/hm_browser.py"), "selftest"],
             env={**env, "HOMEMANAGER_AI_HOME": str(home), "HOMEMANAGER_AI_REEXEC": "1"},
-            capture_output=True, text=True, timeout=180, check=False,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
         )
         if check.returncode == 0 and '"ok": true' in check.stdout:
             return f"browser ready: {home}"
