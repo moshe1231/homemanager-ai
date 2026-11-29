@@ -17,7 +17,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts/install_skill.py"
 REPO = "repositories/1473915240/contents/"
 MANIFEST = "distribution/skill-manifest.json"
 ORIGINAL = ("SKILL.md", "scripts/field_report.py", "references/field-guide.md", "examples/survey.csv", "NOTICE.md")
-FILES = (
+PREVIOUS = (
     *ORIGINAL,
     "browser/manifest.json",
     "browser/reader.js",
@@ -26,6 +26,7 @@ FILES = (
     "scripts/compare_reads.py",
     "references/portal.md",
 )
+FILES = (*ORIGINAL, "scripts/compare_reads.py", "scripts/hm_browser.py", "references/portal.md")
 V1, V2 = "a" * 40, "b" * 40
 
 # Reject every non-raw request and any URL outside the pinned test fixture. No network client.
@@ -66,7 +67,8 @@ class NativeSkillInstall(unittest.TestCase):
         self.gh = bin_dir / "gh"
         self.gh.write_text(f"#!{sys.executable} -I\n{GH}")
         self.gh.chmod(0o700)
-        self.env = {"PATH": str(bin_dir), "HOME": str(self.home), "FIXTURE": str(self.box)}
+        self.env = {"PATH": str(bin_dir), "HOME": str(self.home), "FIXTURE": str(self.box),
+                    "HOMEMANAGER_AI_SKIP_BROWSER": "1"}
         self.payload = {name: f"synthetic: {name}\n".encode() for name in FILES}
         self.publish(V1, self.payload)
 
@@ -115,16 +117,39 @@ class NativeSkillInstall(unittest.TestCase):
         assert requests[0] == f"{REPO}{MANIFEST}?ref={V1}"
         assert sorted(requests) == sorted(json.loads((self.box / "index").read_text()))
 
+    def test_upgrade_the_extension_layout_without_deleting_foreign_content(self):
+        dest = self.home / ".agents/skills/homemanager-ai"
+        old = {name: b"extension: " + name.encode() for name in PREVIOUS}
+        for name, data in old.items():
+            path = dest / name
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            path.write_bytes(data)
+        receipt = {"schema": 1, "repo_id": 1473915240, "ref": V1, "agent": "codex",
+                   "files": {name: sha(data) for name, data in old.items()}}
+        (dest / ".homemanager-skill-receipt.json").write_text(json.dumps(receipt))
+        self.publish(V2, self.payload)
+        unrelated = dest / "browser/notes.txt"
+        unrelated.write_text("retain")
+        self.cli(ref=V2, ok=False)
+        assert unrelated.read_text() == "retain" and not (dest / "scripts/hm_browser.py").exists()
+        unrelated.unlink()
+        self.cli(ref=V2)
+        assert (dest / "scripts/hm_browser.py").is_file()
+        assert not (dest / "browser").exists()
+
     def test_payload_transport_is_byte_exact_and_detects_corruption(self):
-        cases = (({"CORRUPT": "browser/reader.js"}, "digest mismatch"), ({"LIE_SIZE": "SKILL.md"}, "invalid response"))
+        cases = (
+            ({"CORRUPT": "scripts/hm_browser.py"}, "digest mismatch"),
+            ({"LIE_SIZE": "SKILL.md"}, "invalid response"),
+        )
         for env, message in cases:
             with self.subTest(env=env):
                 result = self.cli(ok=False, extra_env=env)
                 assert message in result.stderr
                 assert not (self.home / ".agents/skills/homemanager-ai").exists()
         self.cli()
-        installed = (self.home / ".agents/skills/homemanager-ai/browser/reader.js").read_bytes()
-        assert installed == self.payload["browser/reader.js"]
+        installed = (self.home / ".agents/skills/homemanager-ai/scripts/hm_browser.py").read_bytes()
+        assert installed == self.payload["scripts/hm_browser.py"]
 
     def test_upgrade_the_original_five_file_receipt_without_retiring_foreign_content(self):
         dest = self.home / ".agents/skills/homemanager-ai"
@@ -148,7 +173,7 @@ class NativeSkillInstall(unittest.TestCase):
         assert unrelated.read_text() == "retain" and not (dest / "browser").exists()
         unrelated.unlink()
         self.cli(ref=V2)
-        assert (dest / "browser/manifest.json").read_bytes() == self.payload["browser/manifest.json"]
+        assert (dest / "scripts/hm_browser.py").read_bytes() == self.payload["scripts/hm_browser.py"]
         assert (dest / "scripts/compare_reads.py").is_file()
         self.gh.unlink()
         self.cli("uninstall", ref=V2)

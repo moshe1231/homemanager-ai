@@ -10,6 +10,7 @@ inspection rather than automatically overwriting or deleting a possible backup.
 import argparse
 import base64
 import fcntl
+import glob
 import hashlib
 import json
 import os
@@ -25,7 +26,7 @@ REPO_ID = 1473915240
 SKILL = "homemanager-ai"
 MANIFEST = "distribution/skill-manifest.json"
 ORIGINAL = ("SKILL.md", "scripts/field_report.py", "references/field-guide.md", "examples/survey.csv", "NOTICE.md")
-FILES = (
+PREVIOUS = (
     *ORIGINAL,
     "browser/manifest.json",
     "browser/reader.js",
@@ -34,6 +35,13 @@ FILES = (
     "scripts/compare_reads.py",
     "references/portal.md",
 )
+FILES = (
+    *ORIGINAL,
+    "scripts/compare_reads.py",
+    "scripts/hm_browser.py",
+    "references/portal.md",
+)
+PLAYWRIGHT = "1.65.2"
 RECEIPT = ".homemanager-skill-receipt.json"
 
 
@@ -224,7 +232,13 @@ def installed(dest, agent):
     # Account for directories too: an empty foreign directory is not ours to remove.
     trusted_dir(dest, True, retiring=True)
     # Only these two exact layouts may be retired. Never trust path names from a receipt.
-    names = FILES if os.path.lexists(dest / "browser") else ORIGINAL
+    names = (
+        FILES
+        if os.path.lexists(dest / "scripts/hm_browser.py")
+        else PREVIOUS
+        if os.path.lexists(dest / "browser")
+        else ORIGINAL
+    )
     paths = [Path(name) for name in (*names, RECEIPT)]
     for subdir in sorted({p.parent for p in paths}):
         folder = dest / subdir
@@ -280,7 +294,8 @@ def change(dest, work, current, receipt, payload):
                 raise
         if current is not None:
             # Unlink only known names. Never recursively delete a user's old skill.
-            names = FILES if set(current["files"]) == set(FILES) else ORIGINAL
+            layout = set(current["files"])
+            names = FILES if layout == set(FILES) else PREVIOUS if layout == set(PREVIOUS) else ORIGINAL
             for name in (*names, RECEIPT):
                 (previous / name).unlink()
             for parent in {Path(name).parent for name in names} - {Path(".")}:
@@ -291,6 +306,65 @@ def change(dest, work, current, receipt, payload):
             shutil.rmtree(stage)  # only our unpublished staging tree
         if not os.path.lexists(previous):
             work.rmdir()
+
+
+def find_chromium():
+    patterns = (
+        str(Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux64/chrome"),
+        str(Path.home() / ".cache/ms-playwright/chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium"),
+        str(Path.home() / ".hermes/tools/chromium-*/chrome-linux64/chrome"),
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+        "/usr/bin/google-chrome",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    )
+    found = [Path(found) for pattern in patterns for found in sorted(glob.glob(pattern)) if os.access(found, os.X_OK)]
+    return max(found, key=lambda p: p.stat().st_mtime).as_posix() if found else None
+
+
+def browser_home():
+    return Path(os.environ.get("HOME") or str(Path.home())) / ".homemanager-ai"
+
+
+def browser_setup(dest):
+    if os.environ.get("HOMEMANAGER_AI_SKIP_BROWSER") == "1":
+        return "browser setup skipped (HOMEMANAGER_AI_SKIP_BROWSER=1)"
+    home = browser_home()
+    venv = home / "venv"
+    python = venv / "bin" / "python"
+    try:
+        home.mkdir(mode=0o700, exist_ok=True)
+        env = {**os.environ, "PIP_DISABLE_PIP_VERSION_CHECK": "1", "PIP_NO_INPUT": "1"}
+        if not python.is_file():
+            subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True, timeout=240, capture_output=True)
+        probe = subprocess.run(
+            [str(python), "-c", "import importlib.metadata as m; print(m.version('playwright'))"],
+            capture_output=True, text=True, timeout=60, env=env, check=False,
+        )
+        if probe.stdout.strip() != PLAYWRIGHT:
+            subprocess.run(
+                [str(python), "-m", "pip", "install", "-q", "--disable-pip-version-check", f"playwright=={PLAYWRIGHT}"],
+                check=True, timeout=900, capture_output=True, env=env,
+            )
+        executable = find_chromium()
+        if not executable:
+            subprocess.run([str(python), "-m", "playwright", "install", "chromium"], check=True, timeout=900,
+                           capture_output=True, env=env)
+            executable = find_chromium()
+        config = home / "browser.json"
+        fd = os.open(config, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(json.dumps({"executable": executable} if executable else {}, sort_keys=True) + "\n")
+        check = subprocess.run(
+            [str(python), str(dest / "scripts/hm_browser.py"), "selftest"],
+            env={**env, "HOMEMANAGER_AI_HOME": str(home), "HOMEMANAGER_AI_REEXEC": "1"},
+            capture_output=True, text=True, timeout=180, check=False,
+        )
+        if check.returncode == 0 and '"ok": true' in check.stdout:
+            return f"browser ready: {home}"
+        return f"browser setup incomplete: {(check.stdout or check.stderr).strip()[:160]}"
+    except (OSError, subprocess.SubprocessError) as exc:
+        return f"browser setup incomplete: {exc}"
 
 
 def run(action, agent, ref):
@@ -309,7 +383,9 @@ def run(action, agent, ref):
         if current and receipt:
             require(current["ref"] != ref, "content changed at the same revision")
         change(dest, work, current, receipt, payload)
-    return f"{action}ed: {dest}"
+    if action == "uninstall":
+        return f"uninstalled: {dest} (kept {browser_home()} with the browser profile and venv)"
+    return f"{action}ed: {dest}\n{browser_setup(dest)}"
 
 
 def main(argv=None):

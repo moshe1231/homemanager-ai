@@ -23,10 +23,7 @@ def test_distribution_manifest_matches_the_shipped_skill_and_read_tools():
         "examples/survey.csv",
         "references/portal.md",
         "scripts/compare_reads.py",
-        "browser/manifest.json",
-        "browser/popup.html",
-        "browser/popup.js",
-        "browser/reader.js",
+        "scripts/hm_browser.py",
     }
     manifest = json.loads((ROOT / "distribution/skill-manifest.json").read_bytes())
     assert manifest == {
@@ -41,8 +38,8 @@ def commands(filename):
 
 @pytest.mark.parametrize("agent", TARGETS)
 def test_readme_command_installs_real_payload_twice_and_removes(tmp_path, agent):
-    pt = commands("README.md")
-    assert len(pt) == 3 and pt == commands("README.en.md")
+    pt = [line for line in commands("README.md") if " install " in line]
+    assert len(pt) == 3 and pt == [line for line in commands("README.en.md") if " install " in line]
     (cmd,) = (line for line in pt if f" install {agent} " in line)
     assert re.search(r"r=[0-9a-f]{40};", cmd) and "--hostname github.com" in cmd
     home = tmp_path / "private home"
@@ -70,7 +67,8 @@ def test_readme_command_installs_real_payload_twice_and_removes(tmp_path, agent)
         encoding="utf-8",
     )
     gh.chmod(0o700)
-    env = {"PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}", "HOME": str(home), "DIST_FIXTURE": str(ROOT)}
+    env = {"PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}", "HOME": str(home), "DIST_FIXTURE": str(ROOT),
+           "HOMEMANAGER_AI_SKIP_BROWSER": "1"}
 
     def invoke(line, *, corrupt=False):
         run_env = {**env, "BREAK_DOWNLOAD": "1"} if corrupt else env

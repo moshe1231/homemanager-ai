@@ -59,9 +59,10 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "A", "C4", "SIM", "RUF", "P
 ignore = ["PLR2004", "PLR0913", "S101", "PLR0911", "PLR0912"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S", "PLR", "PLC0415", "PT018", "PT006", "PT007", "SLF001", "B023", "PLW0108"]
+"tests/**" = ["S", "PLR", "PLC0415", "PT018", "PT006", "PT007", "SLF001", "B023", "PLW0108", "PT009"]
 "spikes/**" = ["S", "PLR", "PLC0415", "BLE001"]
 "scripts/**" = ["S603", "S607", "PLR", "BLE001", "C901", "PLC0415"]
+"skills/homemanager-ai/scripts/*" = ["S", "PLR", "PLC0415", "SIM105", "UP031", "E501"]
 
 [tool.mypy]
 strict = true
