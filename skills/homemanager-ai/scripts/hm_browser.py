@@ -237,7 +237,7 @@ def run(args: argparse.Namespace) -> int:
     executable = browser_path(args.browser)
     if executable:
         launch["executable_path"] = executable
-    if args.no_sandbox:
+    if args.no_sandbox or os.environ.get("HOMEMANAGER_AI_NO_SANDBOX") == "1":
         launch["args"] = ["--no-sandbox"]
 
     with sync_playwright() as playwright:

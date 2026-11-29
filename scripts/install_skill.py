@@ -362,7 +362,11 @@ def browser_setup(dest):
         )
         if check.returncode == 0 and '"ok": true' in check.stdout:
             return f"browser ready: {home}"
-        return f"browser setup incomplete: {(check.stdout or check.stderr).strip()[:160]}"
+        return (
+            "browser setup incomplete: "
+            + (check.stdout or check.stderr).strip()[:160]
+            + " (if this host blocks user namespaces, retry with HOMEMANAGER_AI_NO_SANDBOX=1)"
+        )
     except (OSError, subprocess.SubprocessError) as exc:
         return f"browser setup incomplete: {exc}"
 

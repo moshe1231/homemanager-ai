@@ -5,9 +5,9 @@
     "SKILL.md": "d94467d62398d5e7489c51da967bbabe751261d501330231f4eab8a6d2034d41",
     "examples/survey.csv": "8a3438f18e1d8d4b4f46e39ae9f867411a1847d4d328b3522bd2c21a34b3de08",
     "references/field-guide.md": "797b01344b02239260d035d138a688b9629de7b01dfb7eedc9285eecd051887b",
-    "references/portal.md": "d52d4a41c46a3cbc6b3ddf9ee75cbbda524cd0d451f4abb3892f05586a5536c8",
+    "references/portal.md": "afaa0993041c4080634ba003c18a8cce594e67b636df788b16991961c72f89b5",
     "scripts/compare_reads.py": "e7ffe8a0e86dfe5a180764c3b12b9e94e695791ebcfbf5814826f77b6cfb1f31",
     "scripts/field_report.py": "3b9eb5f50564c1cfda6454059dd8309f6811dc8f7e132920c7c3e72447cd149d",
-    "scripts/hm_browser.py": "da8797544441ae6a93fa64a29079bf3b73d5bb3398ba5d4af50fb94b683ff186"
+    "scripts/hm_browser.py": "c4e7914137c083acaef61eab3b49e51618987ad947c797051c51bd40fb089d0c"
   }
 }

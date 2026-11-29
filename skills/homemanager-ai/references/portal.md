@@ -12,7 +12,7 @@ python3 -m venv "$HOME/.homemanager-ai/venv"
 "$HOME/.homemanager-ai/venv/bin/python" -m playwright install chromium
 ```
 
-`HM_BROWSER=/caminho/do/chrome` força outro binário. `HOMEMANAGER_AI_SKIP_BROWSER=1` pula o preparo.
+`HM_BROWSER=/caminho/do/chrome` força outro binário. `HOMEMANAGER_AI_SKIP_BROWSER=1` pula o preparo. Em contêiner ou host que bloqueia namespaces de usuário, o Chromium não abre com sandbox: use `HOMEMANAGER_AI_NO_SANDBOX=1` apenas nesse ambiente, ciente de que o isolamento do navegador fica reduzido.
 
 ## Sessão
 
