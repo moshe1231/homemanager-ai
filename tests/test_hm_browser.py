@@ -458,7 +458,7 @@ class RealBrowserTest(unittest.TestCase):
                 assert all(c is not page and c.is_closed() for c in opened)
             finally:
                 context.close()
-        entries = [json.loads(line) for line in (profile / "audit.log").read_text().splitlines()]
+            entries = [json.loads(line) for line in (profile / "audit.log").read_text().splitlines()]
         assert [e["decision"] for e in entries if "decision" in e] == ["timeout", "approve"]
         assert [e["target"] for e in entries if e["event"] == "change"] == ["Editar", "Rótulo", "Salvar"]
         assert entries[-1]["event"] == "completed"
