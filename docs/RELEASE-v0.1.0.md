@@ -50,7 +50,7 @@ Limites que permanecem: navegação (`goto`, `open`, `--url`) antes da aprovaç�
 
 ## Verificação da candidata
 
-Pacote publicado: `234a1e408ccbd88c6ac7066ae1449213c4f35ae3`. Instalador SHA-256: `98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1`. As verificações abaixo foram feitas na candidata `1e17fcc7daa7e4e75e787a2439835d31924411a2` (instalador `9a57ecca…`); a revisão de publicação foi verificada novamente contra o repositório público, sem `gh` nem login no GitHub.
+Pacote publicado: `874603324a37ba5f7b96180b6d84db9697493e66` (commit do merge do PR nº 5 em `main`; instalador e oito arquivos idênticos byte a byte aos do commit de pacote `234a1e408ccbd88c6ac7066ae1449213c4f35ae3`). Instalador SHA-256: `98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1`. As verificações abaixo foram feitas na candidata `1e17fcc7daa7e4e75e787a2439835d31924411a2` (instalador `9a57ecca…`); a revisão de publicação foi verificada novamente contra o repositório público, sem `gh` nem login no GitHub.
 
 - **Três destinos.** Os três comandos literais do README foram executados contra o GitHub real, em HOME descartável por destino (`.agents`, `.claude`, `.hermes`). Em cada um: oito arquivos idênticos ao manifesto e ao pacote fixado, Playwright 1.65.2 instalado, repetição sem reescrever (mtimes preservados), alteração com `--headless` recusada, `--allow-write` e comandos de escrita avulsos inexistentes, URL executável recusada, remoção com perfil e runtime preservados.
 - **Navegador com sandbox na CI macOS ARM64:** `selftest` e o fluxo de confirmação passaram com Chromium 159 e sandbox ativo (job `darwin-acl` do PR).
