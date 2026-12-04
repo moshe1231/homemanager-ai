@@ -425,8 +425,12 @@ class RealBrowserTest(unittest.TestCase):
                 executable_path=os.environ.get("HM_BROWSER") or None,
             )
             try:
+                # Served by Playwright's interception at an HTTPS address: no network, no portal.
+                context.route(
+                    "https://portal.example/**", lambda route: route.fulfill(body=FORM, content_type="text/html")
+                )
                 page = context.pages[0] if context.pages else context.new_page()
-                page.set_content(FORM)
+                page.goto("https://portal.example/teclado")
 
                 def forged(confirm):
                     # Script clicks, after the activation delay, are not trusted and never approve.
@@ -443,9 +447,9 @@ class RealBrowserTest(unittest.TestCase):
 
                 for decide, expected in ((forged, 3), (integrator, 0)):
                     driver.await_decision = decide
-                    with contextlib.redirect_stdout(io.StringIO()):
+                    with contextlib.redirect_stdout(io.StringIO()) as out:
                         code = driver.execute(page, steps, SimpleNamespace(limit=100), profile, Error)
-                    assert code == expected
+                    assert code == expected, out.getvalue()
                     if expected:
                         assert page.locator("#status").inner_text() == "Sem alterações"
                         assert page.locator("#label").input_value() == "Antigo"
