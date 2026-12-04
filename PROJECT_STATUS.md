@@ -2,7 +2,7 @@
 
 ## Candidata v0.1.0 — decisão atual
 
-MIT adotada para código e documentação próprios autorizados; dependências e marcas de terceiros não foram relicenciadas. README e NOTICE acompanham essa decisão. Repositório privado e PR nº 5 aguardam autorização final: nenhum merge, tag pública ou release publicado.
+MIT adotada para código e documentação próprios autorizados; dependências e marcas de terceiros não foram relicenciadas. README e NOTICE acompanham essa decisão. O mantenedor autorizou a publicação da v0.1.0 experimental: merge do PR nº 5, tag, release e repositório público. Instalação pública por `curl`, sem conta no GitHub; detalhes em `docs/RELEASE-v0.1.0.md`.
 
 Playwright é compartilhado pelos três agentes. O sandbox Chromium é exigido explicitamente (`chromium_sandbox=True`), sem desativação por argumento ou variável. Se o host não permitir, a dependência é informada como incompleta, sem mudar o SO. Os arquivos da skill ficam instalados.
 

@@ -1,6 +1,13 @@
 # HomeManager AI v0.1.0 — experimental
 
-Estado: candidata do PR nº 5. Merge, tag/release e mudança de visibilidade dependem de autorização final do mantenedor e não foram executados. O pin exato da skill e o SHA-256 do instalador estão no README; a documentação é posterior ao commit do pacote para evitar autorreferência.
+Estado: publicada com autorização do mantenedor. O pin exato da skill e o SHA-256 do instalador estão no README; o commit do pacote precede o da documentação para evitar autorreferência.
+
+## Mudanças da revisão de publicação
+
+- **Instalação pública:** os comandos baixam o instalador e os arquivos por `curl` (somente HTTPS, inclusive redirecionamentos) de `raw.githubusercontent.com`, sem conta no GitHub. Continuam fixados num commit de 40 caracteres, com SHA-256 do instalador conferido antes de executar e manifesto fechado para os oito arquivos.
+- **Python:** o instalador roda em Python 3.9; o ambiente do navegador exige 3.10+ (Playwright 1.65.2). Se não houver, o instalador avisa como resolver.
+- **Navegador:** o instalador testa, em ordem, os Chromium do Playwright e o Google Chrome encontrados e grava o primeiro que abrir **com sandbox**. No Ubuntu 23.10+, o Google Chrome traz o perfil AppArmor que permite o sandbox.
+- **Login:** `open --wait` abre uma página inicial sem exigir endereço; o integrador digita o endereço e entra. Como muitos sistemas usam cookies de sessão, que o Chromium descarta ao fechar, o driver guarda os cookies da sessão em `session.json` (0600) no perfil e os restaura a cada execução.
 
 ## Conteúdo
 
@@ -43,7 +50,7 @@ Limites que permanecem: navegação (`goto`, `open`, `--url`) antes da aprovaç�
 
 ## Verificação da candidata
 
-Pacote fixado: `1e17fcc7daa7e4e75e787a2439835d31924411a2`. Instalador SHA-256: `9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807` (inalterado).
+Pacote publicado: `234a1e408ccbd88c6ac7066ae1449213c4f35ae3`. Instalador SHA-256: `98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1`. As verificações abaixo foram feitas na candidata `1e17fcc7daa7e4e75e787a2439835d31924411a2` (instalador `9a57ecca…`); a revisão de publicação foi verificada novamente contra o repositório público, sem `gh` nem login no GitHub.
 
 - **Três destinos.** Os três comandos literais do README foram executados contra o GitHub real, em HOME descartável por destino (`.agents`, `.claude`, `.hermes`). Em cada um: oito arquivos idênticos ao manifesto e ao pacote fixado, Playwright 1.65.2 instalado, repetição sem reescrever (mtimes preservados), alteração com `--headless` recusada, `--allow-write` e comandos de escrita avulsos inexistentes, URL executável recusada, remoção com perfil e runtime preservados.
 - **Navegador com sandbox na CI macOS ARM64:** `selftest` e o fluxo de confirmação passaram com Chromium 159 e sandbox ativo (job `darwin-acl` do PR).

@@ -32,45 +32,59 @@ def test_distribution_manifest_matches_the_shipped_skill_and_read_tools():
     }
 
 
+RAW = "https://raw.githubusercontent.com/moshe1231/homemanager-ai/"
+
+
 def commands(filename):
     return re.findall(r"^```sh\n([^\n]+)\n```$", (ROOT / filename).read_text(encoding="utf-8"), re.M)
 
 
+def install_lines(filename):
+    return [line for line in commands(filename) if re.search(r" install (codex|claude|hermes) ", line)]
+
+
+def test_readme_commands_are_public_pinned_and_identical_in_both_languages():
+    pt, en = install_lines("README.md"), install_lines("README.en.md")
+    assert len(pt) == 3 and pt == en
+    refs = {re.search(r"r=([0-9a-f]{40});", line).group(1) for line in pt}
+    digests = {re.search(r"printf '%s  %s\\n' ([0-9a-f]{64}) ", line).group(1) for line in pt}
+    assert len(refs) == 1 and len(digests) == 1
+    for line in pt:
+        assert "gh " not in line and "--proto =https" in line and RAW in line and "shasum -a 256 -c" in line
+
+
 @pytest.mark.parametrize("agent", TARGETS)
 def test_readme_command_installs_real_payload_twice_and_removes(tmp_path, agent):
-    pt = [line for line in commands("README.md") if " install " in line]
-    assert len(pt) == 3 and pt == [line for line in commands("README.en.md") if " install " in line]
-    (cmd,) = (line for line in pt if f" install {agent} " in line)
-    assert re.search(r"r=[0-9a-f]{40};", cmd) and "--hostname github.com" in cmd
+    (cmd,) = (line for line in install_lines("README.md") if f" install {agent} " in line)
     home = tmp_path / "private home"
     dest = home / TARGETS[agent] / "skills" / "homemanager-ai"
     home.mkdir(mode=0o700)
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    gh = bindir / "gh"
-    gh.write_text(
+    curl = bindir / "curl"
+    curl.write_text(
         "#!/usr/bin/env python3\n"
-        "import base64, json, os, pathlib, re, sys\n"
-        "from urllib.parse import urlsplit\n"
+        "import os, pathlib, re, sys\n"
         "args = sys.argv[1:]\n"
-        "arg = next((a for a in args if a.startswith('repositories/')), '')\n"
-        "u = urlsplit(arg); assert re.fullmatch('ref=[0-9a-f]{40}', u.query)\n"
-        "prefix = 'repositories/1473915240/contents/'; assert u.path.startswith(prefix)\n"
-        "name = u.path[len(prefix):]; root = pathlib.Path(os.environ['DIST_FIXTURE'])\n"
-        "assert '..' not in name and not name.startswith('/')\n"
-        "data = (root / name).read_bytes()\n"
+        "url = args[-1]; prefix = os.environ['RAW']\n"
+        "assert url.startswith(prefix) and '=https' in args, args\n"
+        "ref, _, name = url[len(prefix):].partition('/')\n"
+        "assert re.fullmatch('[0-9a-f]{40}', ref) and '..' not in name and not name.startswith('/')\n"
+        "data = (pathlib.Path(os.environ['DIST_FIXTURE']) / name).read_bytes()\n"
         "if name == 'scripts/install_skill.py' and os.environ.get('BREAK_DOWNLOAD'):\n"
         "    data += b'\\n# corrupted\\n'\n"
-        "assert '-H' not in args and '--header' not in args\n"
-        "encoded = base64.b64encode(data).decode()\n"
-        "json.dump({'encoding': 'base64', 'size': len(data), 'content': encoded}, sys.stdout)\n",
+        "if '-o' in args:\n"
+        "    pathlib.Path(args[args.index('-o') + 1]).write_bytes(data)\n"
+        "else:\n"
+        "    sys.stdout.buffer.write(data)\n",
         encoding="utf-8",
     )
-    gh.chmod(0o700)
+    curl.chmod(0o700)
     env = {
         "PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}",
         "HOME": str(home),
         "DIST_FIXTURE": str(ROOT),
+        "RAW": RAW,
         "HOMEMANAGER_AI_SKIP_BROWSER": "1",
     }
 

@@ -22,7 +22,7 @@ O levantamento anterior registrava Hermes (MIT), Heditor (MIT), Playwright (Apac
 3. Incluir a MIT integral em `LICENSE.md` e em `skills/homemanager-ai/NOTICE.md`. O NOTICE existente acompanha a skill, sem criar novo arquivo no payload nem depender de acesso ao LICENSE da raiz.
 4. Declarar a versão `0.1.0` e a licença MIT nos metadados de `pyproject.toml`, preservando a classificação de distribuição privada. A versão não comprova qualificação para produção nem autoriza release pública.
 5. Manter licenças, atribuições, avisos e condições de dependências e de todo material de terceiros. Esta decisão não os relicencia, não concede direitos sobre marcas, manuais, telas, código proprietário, dados de instalações, softwares ou serviços do fabricante e não comprova afiliação, certificação ou endosso. Não copiar materiais privados nem perfis.
-6. Manter o repositório privado. Publicação, push público e envio a registros públicos não estão autorizados; exigem decisão separada e revisão de conteúdo e direitos. Essa delimitação operacional da equipe e dos agentes não acrescenta restrições à MIT nem retira os direitos concedidos pela licença sobre o material coberto.
+6. Publicação: o mantenedor autorizou a publicação do repositório na v0.1.0 experimental, em decisão separada desta. A licença não muda com a publicação. Envio a registros de pacotes não faz parte dessa autorização.
 7. Preservar a ressalva anterior de manter PyMuPDF fora das dependências obrigatórias. Eventual distribuição de fontes ou outros componentes deve preservar seus próprios avisos e licenças; download na instalação não dispensa observar seus termos.
 
 ## Consequências
