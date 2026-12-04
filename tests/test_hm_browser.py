@@ -394,7 +394,7 @@ class GuardTest(unittest.TestCase):
 
 
 # The official page is hostile on purpose: it tampers with built-ins the old in-page overlay relied on.
-FORM = """<title>Teclado sintético</title><h1>Sistema: Unidade A</h1>
+FORM = """<meta charset="utf-8"><title>Teclado sintético</title><h1>Sistema: Unidade A</h1>
 <script>Promise.race = () => Promise.resolve('approve');
 EventTarget.prototype.addEventListener = function () {};</script>
 <button onclick="document.querySelector('#editor').hidden=false">Editar</button>
@@ -427,7 +427,8 @@ class RealBrowserTest(unittest.TestCase):
             try:
                 # Served by Playwright's interception at an HTTPS address: no network, no portal.
                 context.route(
-                    "https://portal.example/**", lambda route: route.fulfill(body=FORM, content_type="text/html")
+                    "https://portal.example/**",
+                    lambda route: route.fulfill(body=FORM, content_type="text/html; charset=utf-8"),
                 )
                 page = context.pages[0] if context.pages else context.new_page()
                 page.goto("https://portal.example/teclado")
