@@ -8,6 +8,7 @@ on:
       - 'scripts/install_skill.py'
       - 'distribution/skill-manifest.json'
       - 'tests/test_native*.py'
+      - 'tests/test_hm_browser.py'
       - 'tests/test_preview_install*.py'
       - 'requirements/dev-py312.lock'
       - 'skills/homemanager-ai/**'
@@ -35,6 +36,15 @@ jobs:
           architecture: arm64
       - name: Personal skill installation in disposable homes (no network or agent accounts)
         run: python3 -IB tests/test_native_skill_install.py
+      - name: Sandboxed Chromium and in-browser confirmation (synthetic page, no portal or account)
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab=$(mktemp -d /private/tmp/hm-browser.XXXXXXXX)
+          python3 -IB -m venv "$lab/venv"
+          "$lab/venv/bin/python" -m pip install -q --disable-pip-version-check playwright==1.65.2
+          "$lab/venv/bin/python" -m playwright install chromium
+          HM_REAL_BROWSER=1 HOMEMANAGER_AI_HOME="$lab/home" "$lab/venv/bin/python" -B tests/test_hm_browser.py -v
       - name: Native ACL preflight and local-wheel installation
         shell: bash
         run: |

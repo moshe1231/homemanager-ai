@@ -1,8 +1,8 @@
-# HomeManager AI v0.1.0 — navegador e autorização
+# HomeManager AI v0.1.0 — navegador, confirmação e registro
 
 ## Começar
 
-O instalador prepara Playwright e Chromium, sem extensões. Use o endereço HTTPS oficial que o integrador já utiliza, não uma rota adivinhada. O operador abre o navegador e faz login manual, incluindo aprovação de dispositivo/segundo fator. Não entregue senha, código, cookie ou backup ao agente.
+O instalador prepara Playwright e Chromium, sem extensões. Use o endereço HTTPS oficial que o integrador já utiliza, não uma rota adivinhada. O integrador abre o navegador e faz login manual, incluindo aprovação de dispositivo/segundo fator. Não entregue senha, código, cookie ou backup ao agente.
 
 ```sh
 SKILL_DIR="$HOME/.agents/skills/homemanager-ai"
@@ -11,26 +11,53 @@ SKILL_DIR="$HOME/.agents/skills/homemanager-ai"
 python3 -ISB "$SKILL_DIR/scripts/hm_browser.py" open "https://SEU-ENDERECO-OFICIAL" --wait
 ```
 
-Feche o navegador pelo Enter do terminal antes de outra operação: o Chromium não admite dois processos usando o mesmo perfil. O perfil local `~/.homemanager-ai/browser` contém a sessão autenticada, não é um cofre nem uma fronteira contra o agente que tem shell sob o mesmo usuário. A documentação anterior que prometia que cookies nunca poderiam chegar ao agente era incorreta. Não leia, copie, sincronize ou exporte esse perfil. O operador deve autorizar o tratamento dos dados antes de usá-los com um modelo.
+Feche o navegador pelo Enter do terminal antes de outra operação: o Chromium não admite dois processos usando o mesmo perfil. O perfil local `~/.homemanager-ai/browser` contém a sessão autenticada; trate-o como credencial. Não leia, copie, sincronize ou exporte esse perfil. O integrador decide quais dados podem ser tratados por um modelo.
 
-Use `--url` nas leituras: a sessão pode persistir sem preservar a aba. Confira sistema, ambiente e fonte na saída antes de concluir algo.
+## Consultar
+
+Use `--url` nas leituras: a sessão persiste, a aba não. Confira sistema, ambiente e fonte na saída antes de concluir algo.
 
 ```sh
 python3 -ISB "$SKILL_DIR/scripts/hm_browser.py" snapshot --url "https://SEU-ENDERECO"
 python3 -ISB "$SKILL_DIR/scripts/hm_browser.py" tables --url "https://SEU-ENDERECO/RELATORIO"
 ```
 
-A saída usa a página exibida, não uma API HomeManager. A navegação aceita somente URLs HTTPS sem credenciais embutidas; `javascript:`, `data:` e arquivos locais são recusados antes de abrir o navegador. Isso não torna uma URL HTTPS isenta de efeitos colaterais: use somente relatórios/telas de consulta conhecidos e autorizados pelo integrador, nunca rotas de ação. Não se garante modo somente leitura no servidor. O driver consulta o documento principal, não implementa navegação por iframe nem descoberta de módulos. Limite a leitura à fonte autorizada; uma tabela não comprova cobertura de outras telas.
+A saída usa a página exibida, não uma API HomeManager. A navegação aceita somente URLs HTTPS sem credenciais embutidas; `javascript:`, `data:` e arquivos locais são recusados antes de abrir o navegador. Uma URL HTTPS não é garantia de ausência de efeitos: use telas de consulta conhecidas, nunca rotas de ação. O driver lê o documento principal; não navega por iframes nem descobre módulos sozinho. Uma tabela não comprova cobertura de outras telas.
 
-## Quem autoriza e quem grava
+## Programar e personalizar: confirmação pelo integrador
 
-Um `--allow-write` pode ser fornecido pelo próprio modelo: não identifica o integrador nem vincula a aprovação ao plano. Sem um canal independente e uma sessão fora do alcance do agente, a arquitetura atual não garante autorização independente de escrita.
+Alterações (`click`, `fill`, `select`, `press`) existem somente dentro de `run PASSOS.json`, até 50 passos, sempre com o navegador visível. Antes do primeiro passo de alteração, o driver abre **uma aba própria**, "HomeManager AI — confirmar alterações", separada da página oficial, com o sistema (origem e título) e a lista exata dos passos restantes, valores incluídos. Nada é alterado até o integrador clicar em **Autorizar alterações** nessa aba.
 
-Por isso a v0.1.0 **recusa todos os comandos mutáveis**, avulsos ou em lote, mesmo com `--allow-write`: `click`, `fill`, `select` e `press`. O flag só permanece para recusar com segurança chamadas antigas, não habilita acesso. Não há fallback por configuração.
+- Só um clique real (`isTrusted`) decide, e os botões só ficam ativos 1 segundo depois de a aba aparecer. Não há argumento, variável de ambiente, passo ou resposta no chat que aprove; `--allow-write` deixou de existir. Como a aba não pertence à página oficial, scripts e estilos do sistema não a alcançam.
+- Recusar, fechar a aba ou não responder em 3 minutos encerra sem alterar nada; o prazo é controlado pelo driver.
+- A aprovação vale para a origem mostrada; navegar para outro sistema depois dela é recusado.
+- Botões, rótulos e textos precisam corresponder exatamente a um único elemento; ambiguidade faz o passo falhar em vez de agir no primeiro encontrado.
+- `press` aceita apenas teclas de navegação (Enter, Tab, Shift+Tab, Escape, Space, setas, Home, End, PageUp, PageDown); não digita texto nem cola.
+- Campos de credencial (senha, token, código de verificação, chave de acesso, PIN, ou campo do tipo senha) nunca são preenchidos, mesmo com aprovação.
+- A lista inteira é validada antes de abrir o navegador; um passo inválido em qualquer posição impede a execução. Para alterações, o driver usa somente o navegador registrado pelo instalador.
 
-O agente prepara a lista inteira pretendida por entrada/gesto e identifica as exclusões; **o integrador realiza a edição e o salvamento na interface oficial**. Isso não é programação pela skill. Não contornar a recusa usando outra ferramenta. Não é oferecida garantia contra um agente malicioso com acesso ao perfil pelo mesmo usuário do SO. Esta é uma limitação real da arquitetura, não resolvida por uma confirmação de chat ou pelo sandbox do Chromium.
+```json
+[
+  {"goto": {"url": "https://SEU-ENDERECO/TELA-DO-TECLADO"}},
+  {"snapshot": {}},
+  {"click": {"role": "button", "name": "Editar"}},
+  {"select": {"label": "Ação", "value": "Ligar"}},
+  {"click": {"role": "button", "name": "Salvar"}},
+  {"expect_text": {"text": "Salvo"}}
+]
+```
 
-## Comparar leituras
+```sh
+python3 -ISB "$SKILL_DIR/scripts/hm_browser.py" run passos.json
+```
+
+Os rótulos acima são ilustrativos. O agente monta os passos com papéis, rótulos e textos que **leu na tela atual**, mostra o plano no chat e só então executa `run`; o integrador confere na aba de confirmação e decide. Se a tela não corresponder ao esperado, o passo falha e a execução para.
+
+## Registro das alterações
+
+Cada execução acrescenta linhas JSON a `~/.homemanager-ai/browser/audit.log` (permissão 0600): pedido de confirmação com os passos (valores substituídos pelo tamanho), decisão (`approve`, `decline`, `timeout`, `closed`), cada alteração aplicada (ação, alvo, valor, URL), navegação após a aprovação, recusas, falhas e conclusão. O valor só entra no registro depois de aplicado; o de um campo de credencial recusado nunca entra. Capturas e imagens não podem ser gravadas dentro do perfil nem do diretório `~/.homemanager-ai`.
+
+## Comparar antes e depois
 
 ```sh
 python3 -ISB "$SKILL_DIR/scripts/hm_browser.py" capture antes.json --url "https://SEU-ENDERECO/RELATORIO" --table 0
@@ -38,12 +65,19 @@ python3 -ISB "$SKILL_DIR/scripts/compare_reads.py" inventory antes.json
 python3 -ISB "$SKILL_DIR/scripts/compare_reads.py" compare antes.json depois.json plano.json
 ```
 
-O operador deve atualizar/reabrir o relatório oficial após sua intervenção e confirmar o mesmo sistema, relatório, filtros e abrangência. O plano de comparação indica o hash dos bytes anteriores, a chave estável de linha e as células pretendidas; formato em `compare_reads.py --help`. Saídas 0/1/2 significam correspondência/divergência/entrada inválida. Captura, hash ou correspondência não provam autoria nem gravação. Não normalize ordem de ações para fazê-las parecer iguais.
+Releia o mesmo relatório oficial depois da alteração e confirme sistema, filtros e abrangência. O plano informa o hash da leitura anterior, a chave de linha e as células pretendidas (`compare_reads.py --help`). Saídas 0/1/2: correspondência/divergência/entrada inválida. Não normalize a ordem de ações para fazê-las parecer iguais. Correspondência na tela não prova efeito físico.
 
-## Sandbox e limites
+## Limite de segurança
 
-O driver passa `chromium_sandbox=True` explicitamente. Não aceita `--no-sandbox` e ignora a antiga variável de desativação. Se o SO bloquear o sandbox, o navegador não abre: o instalador informa preparo incompleto sem alterar isolamento, serviços ou permissões. Os arquivos da skill permanecem instalados; repetir o comando tenta reparar a dependência sem reescrevê-los. `HOMEMANAGER_AI_SKIP_BROWSER=1` instala apenas a skill, não qualifica o navegador.
+A confirmação impede que uma alteração seja aprovada só pela chamada de ferramenta do agente ou por scripts da página oficial: o driver não consegue aprová-la sozinho. Dois limites permanecem:
 
-**Programação em sistemas HomeManager reais ainda não validada nesta versão.** Não se comprovou login, inventário completo, gravação, personalização, restauração ou atuação física pela nova distribuição. Testes locais sintéticos e instalação nos três destinos não equivalem a inferência ou operação real nos três agentes.
+- **Navegação sem confirmação.** `goto`, `open` e `--url` antes da aprovação não pedem confirmação. Se o sistema alterar estado ao simplesmente abrir uma URL, isso não passa pelo integrador: use somente telas de consulta conhecidas, nunca endereços de ação.
+- **Mesmo usuário do sistema operacional.** Não é isolamento contra um agente com shell no mesmo usuário, que poderia escrever outro programa para usar o perfil ou simular entrada. O mecanismo pressupõe um agente cooperativo e o integrador diante do navegador. Não contorne a confirmação com outra ferramenta.
 
-**English:** v0.1.0 supports authorized page reading and planning. Human sign-in is manual. Automated mutations are blocked even with `--allow-write`; the integrator saves directly in the official UI. The same-user browser profile is not isolated from an agent with shell access. Chromium sandbox is explicitly enabled and cannot be disabled by this driver. Real HomeManager programming is unvalidated. Installation and synthetic tests do not establish live compatibility.
+## Sandbox e ambiente
+
+O driver passa `chromium_sandbox=True` explicitamente, não aceita `--no-sandbox` e ignora a antiga variável de desativação. Se o sistema operacional não oferecer o sandbox do Chromium — por exemplo, Linux com namespaces de usuário bloqueados por AppArmor, contêineres e algumas VPS —, o navegador não abre e o instalador informa `browser setup incomplete`, sem alterar isolamento, serviços ou permissões. Os arquivos da skill continuam instalados e repetir o comando tenta reparar a dependência. Nesses ambientes use a skill em um computador com interface gráfica e sandbox disponível. `HOMEMANAGER_AI_SKIP_BROWSER=1` instala apenas a skill.
+
+**Programação em sistemas HomeManager reais ainda não foi validada nesta versão.** O que foi implementado e o que foi efetivamente validado estão em `docs/RELEASE-v0.1.0.md` no repositório.
+
+**English:** v0.1.0 reads authorized pages and applies changes only after the integrator clicks "Autorizar alterações" in a separate confirmation tab opened by the driver (trusted clicks only, 1-second activation delay; decline, close or a 3-minute timeout changes nothing; approval bound to the shown origin; exact locators; navigation keys only; credential fields never filled). Requests, decisions, changes, failures and completion are appended to `audit.log`. Navigation before approval is not confirmed, and this is not an isolation boundary against a same-user agent with shell access. The Chromium sandbox is always on; where the host cannot provide it, the browser does not start and that is reported. Real HomeManager programming is not validated.

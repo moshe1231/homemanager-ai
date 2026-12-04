@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [Operação pelo navegador](skills/homemanager-ai/references/portal.md) · [Avisos](skills/homemanager-ai/NOTICE.md)
 
-HomeManager AI v0.1.0: uma skill compartilhada para consultar telas autorizadas, preparar a programação de HomePads, comparar leituras e gerar documentação. Usa Playwright local; você faz o login. **Programação em HomeManager real ainda não validada. A gravação automática está bloqueada nesta versão, inclusive com `--allow-write`.**
+HomeManager AI v0.1.0 (experimental): uma skill compartilhada para consultar o seu sistema, programar HomePads, personalizar teclas, comparar leituras e gerar documentação pela interface oficial, com Playwright local. Você faz o login; **cada alteração só acontece depois que você clica em "Autorizar alterações" no navegador**. Programação em sistemas HomeManager reais ainda não foi validada nesta versão.
 
 ## Instalar: copie o comando do seu agente
 
@@ -40,7 +40,7 @@ Claude usa `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/homemanager-ai`; Hermes u
 
 > Use a skill homemanager-ai para ler o relatório em https://SEU-ENDERECO-OFICIAL/RELATORIO, com meu acesso já autenticado. Resuma somente as teclas e ações visíveis e indique o que não conseguiu consultar. Não altere nada.
 
-3. Informe a tecla, o gesto e a intenção. O agente prepara o antes/pretendido e a conferência. Somente o integrador salva na interface oficial; a skill não executa essa etapa. O agente pode comparar leituras autorizadas antes/depois, sem declarar que programou o sistema.
+3. Para programar ou personalizar, informe a tecla, o gesto e o resultado. O agente lê a tela, mostra o plano e executa os passos; o navegador abre uma aba de confirmação com a lista exata e espera o seu clique em **Autorizar alterações**. Recusar, fechar ou não responder em 3 minutos não altera nada. Depois o agente relê a tela. Tudo fica em `~/.homemanager-ai/browser/audit.log`.
 
 Regras e comandos: [portal.md](skills/homemanager-ai/references/portal.md). Ficha documental sem acesso: [field-guide.md](skills/homemanager-ai/references/field-guide.md).
 
@@ -52,4 +52,4 @@ Regras e comandos: [portal.md](skills/homemanager-ai/references/portal.md). Fich
 
 ## Limites
 
-Playwright e o Chromium são dependências locais. A interface pode mudar: o agente lê a tela em vez de depender de rota fixa. Uma gravação confirmada não prova acionamento físico, curso de cortina ou dimerização. O perfil do navegador contém a sessão autenticada e deve ser tratado como credencial. Código e documentação próprios autorizados sob [MIT](LICENSE.md); terceiros mantêm suas licenças. Sem endosso do fabricante. O sandbox Chromium é exigido explicitamente, sem fallback que o desative. O sandbox do navegador **não isola a sessão do agente** que tem shell sob o mesmo usuário; não use esse modelo como garantia de autorização independente.
+Playwright e o Chromium são dependências locais. A interface pode mudar: o agente lê a tela em vez de depender de rota fixa. Uma gravação confirmada não prova acionamento físico, curso de cortina ou dimerização. O perfil do navegador contém a sessão autenticada e deve ser tratado como credencial. O sandbox do Chromium fica sempre ativo; onde o sistema não o oferece (alguns servidores Linux, contêineres e VPS), o navegador não abre e o instalador avisa — use um computador com interface gráfica. A confirmação impede que o agente aprove pela própria chamada de ferramenta, mas não isola o perfil de um agente com shell no mesmo usuário. Implementado vs. validado: [notas da v0.1.0](docs/RELEASE-v0.1.0.md). Código e documentação próprios sob [MIT](LICENSE.md); terceiros mantêm suas licenças. Sem endosso do fabricante.

@@ -14,11 +14,11 @@ O [instalador da prévia CLI](INSTALL-PREVIEW.md) copiava apenas `SKILL.md` para
 
 ## v0.1.0 — alcance atual
 
-Os comandos do README fixam a revisão do pacote com SHA-256 do instalador e manifesto fechado de oito arquivos. A licença MIT acompanha a instalação em `NOTICE.md`. O sandbox Chromium é exigido explicitamente. A v0.1.0 recusa comandos mutáveis mesmo com `--allow-write`; só o integrador salva na interface oficial. Isso evita autoaprovação pelo flag no driver, mas não isola uma sessão de um agente sob o mesmo usuário. Programação em HomeManager real não validada; instalação nos destinos não é inferência operacional.
+Os comandos do README fixam a revisão do pacote com SHA-256 do instalador e manifesto fechado de oito arquivos. A licença MIT acompanha a instalação em `NOTICE.md`. O sandbox Chromium é exigido explicitamente. Alterações só rodam após o clique do integrador em "Autorizar alterações" no navegador e ficam em `audit.log`; isso evita autoaprovação pela chamada de ferramenta, mas não isola uma sessão de um agente sob o mesmo usuário. Programação em HomeManager real não validada; instalação nos destinos não é inferência operacional.
 
 ## Histórico: revisão anterior
 
-O pacote atual está fixado em `dcfb3e32bfc1377af6a5e3262e63774960eb95ab`. O [driver de navegador](../skills/homemanager-ai/references/portal.md) e o comparador pertencem à mesma skill. O instalador prepara `~/.homemanager-ai/venv` com Playwright, localiza um Chromium e atualiza os layouts anteriores (5 e 11 arquivos) apenas se o recibo, a árvore inteira e os hashes forem válidos. O agente opera a interface oficial; a sessão é criada por login manual do integrador e as escritas exigem `--allow-write` e ficam em `audit.log`. O [inventário de reaproveitamento](ORIGEM-E-OPERACAO.md) indica onde terminava a pasta original e onde começava o código do piloto.
+O pacote atual está fixado em `dcfb3e32bfc1377af6a5e3262e63774960eb95ab`. O [driver de navegador](../skills/homemanager-ai/references/portal.md) e o comparador pertencem à mesma skill. O instalador prepara `~/.homemanager-ai/venv` com Playwright, localiza um Chromium e atualiza os layouts anteriores (5 e 11 arquivos) apenas se o recibo, a árvore inteira e os hashes forem válidos. O agente opera a interface oficial; a sessão é criada por login manual do integrador e as alterações exigem a confirmação do integrador no navegador e ficam registradas em `audit.log`. O [inventário de reaproveitamento](ORIGEM-E-OPERACAO.md) indica onde terminava a pasta original e onde começava o código do piloto.
 
 ## Verificações da revisão inicial do instalador pessoal
 
