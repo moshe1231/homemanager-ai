@@ -33,7 +33,7 @@ Limites que permanecem: navegação (`goto`, `open`, `--url`) antes da aprovaç�
 | Instalação idempotente nos três agentes | Sim | Sim | Comandos literais do README contra o GitHub real, HOME descartável por destino (ver abaixo) |
 | Recusa de alteração sem confirmação, recusa, tempo esgotado, fechamento | Sim | Sim | Testes automatizados do driver |
 | Aprovação presa à origem, campos de credencial, validação prévia, registro | Sim | Sim | Testes automatizados do driver |
-| Aba de confirmação no navegador, clique por script ignorado, página hostil sem efeito, clique real aplica a alteração | Sim | Ver CI macOS abaixo | Página sintética local que sabota `Promise.race` e `addEventListener`, Chromium com sandbox, sem portal nem conta |
+| Aba de confirmação no navegador, clique por script ignorado, página hostil sem efeito, clique real aplica a alteração | Sim | Sim (macOS ARM64) | CI macOS, Chromium 159 com sandbox: página sintética em endereço HTTPS interceptado que sabota `Promise.race` e `addEventListener`; clique por script esgota o prazo sem alterar, clique real aplica e o registro mostra as três alterações e a conclusão |
 | Navegador com sandbox nesta VPS | — | Não | `BROWSER_UNAVAILABLE`: namespaces bloqueados no host |
 | Login, consulta, programação, personalização e releitura em HomeManager real | Sim (genérico, pela tela) | **Não** | Sem acesso a sistema real nesta versão |
 | Um modelo (Codex, Claude, Hermes) conduzindo o fluxo completo | Instruções na skill | **Não** | Sem inferência qualificada nos três agentes |
@@ -43,4 +43,10 @@ Limites que permanecem: navegação (`goto`, `open`, `--url`) antes da aprovaç�
 
 ## Verificação da candidata
 
-Preenchida abaixo após o commit do pacote.
+Pacote fixado: `1e17fcc7daa7e4e75e787a2439835d31924411a2`. Instalador SHA-256: `9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807` (inalterado).
+
+- **Três destinos.** Os três comandos literais do README foram executados contra o GitHub real, em HOME descartável por destino (`.agents`, `.claude`, `.hermes`). Em cada um: oito arquivos idênticos ao manifesto e ao pacote fixado, Playwright 1.65.2 instalado, repetição sem reescrever (mtimes preservados), alteração com `--headless` recusada, `--allow-write` e comandos de escrita avulsos inexistentes, URL executável recusada, remoção com perfil e runtime preservados.
+- **Navegador com sandbox na CI macOS ARM64:** `selftest` e o fluxo de confirmação passaram com Chromium 159 e sandbox ativo (job `darwin-acl` do PR).
+- **Navegador nesta VPS:** os três `selftest` retornaram `BROWSER_UNAVAILABLE` e o instalador informou `browser setup incomplete`. O host bloqueia namespaces de usuário; o sandbox não foi desativado.
+- Suíte local: 923 testes e 185 subtestes aprovados, 4 opt-in não executados aqui (navegador real e prévia offline), 27 específicos do Hermes fora desta rodada. Ruff, formato, mypy e sanitização da árvore aprovados. CI do PR: Python 3.12, 3.14, integração e macOS ARM64 aprovados.
+- Duas revisões independentes de segurança do mecanismo de confirmação. A primeira encontrou que uma confirmação desenhada dentro da página oficial podia ser respondida por scripts da própria página; a confirmação passou para uma aba separada do driver. A segunda confirmou essa correção e apontou desvios menores (caracteres invisíveis em rótulos de credencial, regressão no regex de tabelas, lacunas de registro), corrigidos e cobertos por testes.
