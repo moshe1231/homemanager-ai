@@ -16,7 +16,9 @@ in the profile directory. A same-user browser profile is NOT isolated from an
 agent with shell access; this confirmation is not such a security boundary.
 
 Commands (each prints one JSON object):
-  open URL [--wait]           launch the persistent browser; --wait keeps it open
+  open [URL] [--wait]         launch the visible persistent browser; without URL it shows a
+                              start page and the integrator types the address; --wait
+                              keeps it open until Enter, then closes it keeping the session
   goto URL                    navigate (https only)
   snapshot [--limit N]        visible text and the accessibility tree
   tables [--limit N]          visible tables as rows
@@ -53,6 +55,9 @@ HOME_DIR = Path(os.environ.get("HOMEMANAGER_AI_HOME") or Path.home() / ".homeman
 CONFIG = HOME_DIR / "browser.json"
 DEFAULT_PROFILE = HOME_DIR / "browser"
 AUDIT = "audit.log"
+# Many web apps sign in with session cookies, which Chromium drops when the browser closes.
+# Each driver run is a new browser process, so the login is kept here (0600, in the profile).
+SESSION = "session.json"
 MUTATING = frozenset({"click", "fill", "select", "press"})
 CONFIRM_SECONDS = 180
 CREDENTIAL_LABEL = re.compile(
@@ -120,6 +125,27 @@ def audit(profile: Path, entry: dict) -> None:
     os.fchmod(fd, 0o600)
     with os.fdopen(fd, "a", encoding="utf-8") as stream:
         stream.write(line + "\n")
+
+
+def save_session(context, profile: Path) -> None:
+    cookies = context.cookies()
+    fd = os.open(profile / SESSION, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    os.fchmod(fd, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        json.dump(cookies, stream)
+
+
+def restore_session(context, profile: Path) -> None:
+    try:
+        cookies = json.loads((profile / SESSION).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if not isinstance(cookies, list):
+        return
+    now = time.time()
+    alive = [c for c in cookies if isinstance(c, dict) and (c.get("expires", -1) in (-1, None) or c["expires"] > now)]
+    if alive:
+        context.add_cookies(alive)
 
 
 def capture_document(url: str, target: str, columns: list[str], rows: list[list[str]]) -> dict:
@@ -195,6 +221,19 @@ Recusar, fechar esta aba ou não responder em {minutes} minutos não altera nada
 }})();
 </script></body></html>
 """
+
+START_PAGE = """<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>HomeManager AI — login</title><style>body{font:16px system-ui,sans-serif;max-width:640px;
+margin:60px auto;padding:0 20px;color:#111}</style></head><body>
+<h1>HomeManager AI</h1>
+<p>Digite na barra de endereços o endereço do seu HomeManager e entre com o seu usuário e senha.</p>
+<p>Depois do login, volte ao terminal e pressione <strong>Enter</strong> para fechar este navegador.
+A sessão fica salva para o agente usar.</p>
+<p lang="en">Type your HomeManager address in the address bar and sign in. Then return to the terminal
+and press <strong>Enter</strong> to close this browser; the session is kept.</p>
+</body></html>
+"""
+
 
 STEPS = {
     "goto": (("url",), ()),
@@ -492,9 +531,8 @@ def run(args: argparse.Namespace) -> int:
         writes = any(next(iter(step)) in MUTATING for step in steps)
         if writes and args.headless:
             return fail("WRITE_NOT_AUTHORIZED", "changes need the visible browser so the integrator can confirm them")
-    if (args.command in {"open", "goto"} and not valid_url(args.value)) or (
-        args.url is not None and not valid_url(args.url)
-    ):
+    navigates = args.command == "goto" or (args.command == "open" and args.value)
+    if (navigates and not valid_url(args.value)) or (args.url is not None and not valid_url(args.url)):
         return fail("INVALID_URL", "navigation requires an HTTPS URL without embedded credentials")
     profile = Path(args.profile).expanduser()
     if args.command in {"capture", "screenshot"} and not outside_runtime(args.value, profile):
@@ -508,7 +546,7 @@ def run(args: argparse.Namespace) -> int:
 
     launch: dict[str, object] = {
         "user_data_dir": str(profile),
-        "headless": False if writes else (bool(args.headless) if args.command == "open" else True),
+        "headless": not (writes or args.command == "open"),
         "chromium_sandbox": True,
         "timeout": args.timeout,
     }
@@ -522,6 +560,8 @@ def run(args: argparse.Namespace) -> int:
         except PlaywrightError as exc:
             return fail("BROWSER_UNAVAILABLE", str(exc).splitlines()[0][:200])
         try:
+            with contextlib.suppress(PlaywrightError, TypeError, ValueError):
+                restore_session(context, profile)
             page = context.pages[0] if context.pages else context.new_page()
             page.set_default_timeout(args.timeout)
             command = args.command
@@ -530,11 +570,17 @@ def run(args: argparse.Namespace) -> int:
             if command == "run":
                 return execute(page, steps, args, profile, PlaywrightError)
             if command == "open":
-                page.goto(args.value)
+                if args.value:
+                    page.goto(args.value)
+                else:
+                    page.set_content(START_PAGE)
                 if args.wait:
                     print(json.dumps({"ok": True, "profile": str(profile), "url": page.url}), flush=True)
                     try:
-                        input("Sign in, then press Enter to close the browser...\n")
+                        input(
+                            "Faça o login no navegador e pressione Enter aqui para fechá-lo (a sessão fica salva).\n"
+                            "Sign in in the browser, then press Enter here to close it (the session is kept).\n"
+                        )
                     except EOFError:
                         pass
                 return emit({"ok": True, "profile": str(profile), "url": page.url})
@@ -581,6 +627,8 @@ def run(args: argparse.Namespace) -> int:
         except PlaywrightError as exc:
             return fail("ACTION_FAILED", str(exc).splitlines()[0][:200])
         finally:
+            with contextlib.suppress(PlaywrightError, OSError, TypeError, ValueError):
+                save_session(context, profile)
             context.close()
 
 
@@ -602,8 +650,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "run" and not args.value:
         return fail("USAGE", "run requires a steps JSON file")
-    if args.command in {"open", "goto"} and not args.value:
-        return fail("USAGE", f"{args.command} requires a URL")
+    if args.command == "goto" and not args.value:
+        return fail("USAGE", "goto requires a URL")
     if args.command in {"capture", "screenshot"} and not args.value:
         return fail("USAGE", f"{args.command} requires a file")
     return run(args)

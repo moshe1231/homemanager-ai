@@ -1,14 +1,14 @@
 """Install only the native HomeManager AI skill (Linux/macOS, Python 3.9+).
 
-Install/update needs gh with read access to the pinned private repository. Uninstall
-uses the local receipt and must name the installed revision. The receipt detects
+Install/update downloads the pinned public revision over HTTPS with curl and checks
+every file against the manifest. Uninstall uses the local receipt and must name the
+installed revision. The receipt detects
 drift, not forgery by the installing user. The lock serializes installer processes;
 do not edit the skill during a change. An interrupted transaction is left for
 inspection rather than automatically overwriting or deleting a possible backup.
 """
 
 import argparse
-import base64
 import fcntl
 import glob
 import hashlib
@@ -23,6 +23,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 REPO_ID = 1473915240
+RAW = "https://raw.githubusercontent.com/moshe1231/homemanager-ai"
 SKILL = "homemanager-ai"
 MANIFEST = "distribution/skill-manifest.json"
 ORIGINAL = ("SKILL.md", "scripts/field_report.py", "references/field-guide.md", "examples/survey.csv", "NOTICE.md")
@@ -87,50 +88,43 @@ def metadata(data, fields, filenames=FILES):
     return obj
 
 
-def fetch(gh, name, ref):
-    # The base64 JSON envelope is byte-exact. Raw media type is not: gh may turn some
-    # source escapes (for example \\u0000) into control bytes, which the digest check refuses.
+def fetch(curl, name, ref):
+    # Raw file bytes over HTTPS only (redirects included); the manifest digest decides.
     result = subprocess.run(
         [
-            gh,
-            "api",
-            "--hostname",
-            "github.com",
-            f"repositories/{REPO_ID}/contents/{name}?ref={ref}",
+            curl,
+            "-fsSL",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "--retry",
+            "2",
+            "--max-time",
+            "120",
+            "--max-filesize",
+            "1000000",
+            f"{RAW}/{ref}/{name}",
         ],
-        env={**os.environ, "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"},
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
-        timeout=60,
+        timeout=150,
         check=False,
     )
-    require(result.returncode == 0, f"gh could not fetch {name} at {ref}")
-    try:
-        obj = json.loads(result.stdout.decode("utf-8"), object_pairs_hook=strict_object)
-        require(
-            isinstance(obj, dict)
-            and obj.get("encoding") == "base64"
-            and isinstance(obj.get("content"), str)
-            and type(obj.get("size")) is int
-            and 0 < obj["size"] <= 1_000_000,
-            "unsupported response",
-        )
-        data = base64.b64decode("".join(obj["content"].split()), validate=True)
-    except (UnicodeError, ValueError) as exc:
-        raise Refused(f"invalid response for {name}") from exc
-    require(len(data) == obj["size"], f"invalid response for {name}")
-    return data
+    require(result.returncode == 0, f"could not download {name} at {ref}")
+    require(0 < len(result.stdout) <= 1_000_000, f"invalid response for {name}")
+    return result.stdout
 
 
 def download(agent, ref):
     search = os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p))
-    gh = search and shutil.which("gh", path=search)
-    require(gh, "GitHub CLI (gh) is required on an absolute PATH entry")
-    hashes = metadata(fetch(gh, MANIFEST, ref), ())["files"]
+    curl = search and shutil.which("curl", path=search)
+    require(curl, "curl is required on an absolute PATH entry")
+    hashes = metadata(fetch(curl, MANIFEST, ref), ())["files"]
     payload = {}
     for name in FILES:
-        data = fetch(gh, f"skills/{SKILL}/{name}", ref)
+        data = fetch(curl, f"skills/{SKILL}/{name}", ref)
         require(sha(data) == hashes[name], f"digest mismatch: {name}")
         payload[name] = data
     return {"schema": 1, "repo_id": REPO_ID, "agent": agent, "ref": ref, "files": hashes}, payload
@@ -308,18 +302,51 @@ def change(dest, work, current, receipt, payload):
             work.rmdir()
 
 
-def find_chromium():
-    patterns = (
-        str(Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux64/chrome"),
-        str(Path.home() / ".cache/ms-playwright/chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium"),
-        str(Path.home() / ".hermes/tools/chromium-*/chrome-linux64/chrome"),
-        "/usr/bin/chromium",
-        "/usr/bin/chromium-browser",
-        "/usr/bin/google-chrome",
-        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+def find_browsers():
+    """Installed Chromium-family browsers, best candidate first (newest Playwright build first)."""
+    home = Path(os.environ.get("HOME") or str(Path.home()))
+    caches = (
+        home / ".cache/ms-playwright",  # Linux
+        home / "Library/Caches/ms-playwright",  # macOS
     )
-    found = [Path(found) for pattern in patterns for found in sorted(glob.glob(pattern)) if os.access(found, os.X_OK)]
-    return max(found, key=lambda p: p.stat().st_mtime).as_posix() if found else None
+    builds = []
+    for cache in caches:
+        for pattern in (
+            "chromium-*/chrome-linux*/chrome",
+            "chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium",
+            "chromium-*/chrome-mac*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+        ):
+            builds.extend(glob.glob(str(cache / pattern)))
+    builds.sort(key=lambda p: os.stat(p).st_mtime, reverse=True)
+    # Google Chrome ships its own sandbox support (on Ubuntu 23.10+ an AppArmor profile).
+    system = (
+        "/opt/google/chrome/chrome",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    )
+    seen = []
+    for path in (*builds, *system):
+        if os.path.isfile(path) and os.access(path, os.X_OK) and path not in seen:
+            seen.append(path)
+    return seen
+
+
+def venv_interpreter():
+    """Playwright needs Python 3.10+; the installer itself also runs on 3.9."""
+    if sys.version_info >= (3, 10):  # noqa: UP036 -- the installer must still start on macOS Python 3.9
+        return sys.executable
+    search = os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p))
+    for minor in range(20, 9, -1):
+        found = shutil.which(f"python3.{minor}", path=search)
+        if found:
+            return found
+    return None
+
+
+def write_browser_config(config, executable):
+    fd = os.open(config, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        stream.write(json.dumps({"executable": executable} if executable else {}, sort_keys=True) + "\n")
 
 
 def browser_home():
@@ -335,8 +362,25 @@ def browser_setup(dest):
     try:
         home.mkdir(mode=0o700, exist_ok=True)
         env = {**os.environ, "PIP_DISABLE_PIP_VERSION_CHECK": "1", "PIP_NO_INPUT": "1"}
-        if not python.is_file():
-            subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True, timeout=240, capture_output=True)
+        recent = (
+            python.is_file()
+            and subprocess.run(
+                [str(python), "-c", "import sys; print(sys.version_info >= (3, 10))"],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=False,
+            ).stdout.strip()
+            == "True"
+        )
+        if not recent:
+            base = venv_interpreter()
+            if base is None:
+                return (
+                    "browser setup incomplete: the browser needs Python 3.10 or newer "
+                    "(macOS: install it from https://www.python.org/downloads/), then run this command again"
+                )
+            subprocess.run([base, "-m", "venv", "--clear", str(venv)], check=True, timeout=240, capture_output=True)
         probe = subprocess.run(
             [str(python), "-c", "import importlib.metadata as m; print(m.version('playwright'))"],
             capture_output=True,
@@ -353,8 +397,8 @@ def browser_setup(dest):
                 capture_output=True,
                 env=env,
             )
-        executable = find_chromium()
-        if not executable:
+        candidates = find_browsers()
+        if not candidates:
             subprocess.run(
                 [str(python), "-m", "playwright", "install", "chromium"],
                 check=True,
@@ -362,25 +406,26 @@ def browser_setup(dest):
                 capture_output=True,
                 env=env,
             )
-            executable = find_chromium()
+            candidates = find_browsers()
         config = home / "browser.json"
-        fd = os.open(config, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            stream.write(json.dumps({"executable": executable} if executable else {}, sort_keys=True) + "\n")
-        check = subprocess.run(
-            [str(python), str(dest / "scripts/hm_browser.py"), "selftest"],
-            env={**env, "HOMEMANAGER_AI_HOME": str(home), "HOMEMANAGER_AI_REEXEC": "1"},
-            capture_output=True,
-            text=True,
-            timeout=180,
-            check=False,
-        )
-        if check.returncode == 0 and '"ok": true' in check.stdout:
-            return f"browser ready: {home}"
+        check = None
+        for executable in candidates or [None]:
+            write_browser_config(config, executable)
+            check = subprocess.run(
+                [str(python), str(dest / "scripts/hm_browser.py"), "selftest"],
+                env={**env, "HOMEMANAGER_AI_HOME": str(home), "HOMEMANAGER_AI_REEXEC": "1"},
+                capture_output=True,
+                text=True,
+                timeout=180,
+                check=False,
+            )
+            if check.returncode == 0 and '"ok": true' in check.stdout:
+                return f"browser ready: {executable or 'Playwright default'} ({home})"
         return (
             "browser setup incomplete: "
             + (check.stdout or check.stderr).strip()[:160]
-            + " (browser sandbox is required; no isolation setting was changed)"
+            + " (the browser sandbox is required and no isolation setting was changed;"
+            + " see 'Se o navegador nao abrir' in the README)"
         )
     except (OSError, subprocess.SubprocessError) as exc:
         return f"browser setup incomplete: {exc}"

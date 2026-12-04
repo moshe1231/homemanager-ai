@@ -384,6 +384,92 @@ class GuardTest(unittest.TestCase):
             assert driver.browser_path(None) == "/tmp/other-browser"
             assert driver.browser_path("/tmp/arg-browser", installed_only=True) is None
 
+    def test_login_window_opens_without_an_address_for_the_integrator_to_type_it(self):
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock, patch
+
+        class BrowserError(Exception):
+            pass
+
+        page = MagicMock()
+        page.url = "about:blank"
+        context = MagicMock(pages=[page])
+        playwright = MagicMock()
+        launcher = playwright.__enter__.return_value.chromium.launch_persistent_context
+        launcher.return_value = context
+        api = SimpleNamespace(Error=BrowserError, sync_playwright=lambda: playwright)
+        driver = module()
+        with (
+            tempfile.TemporaryDirectory() as profile,
+            patch.dict(sys.modules, {"playwright": SimpleNamespace(), "playwright.sync_api": api}),
+            patch.object(driver, "browser_path", return_value=None),
+            patch("builtins.input", return_value=""),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            code = driver.main(["open", "--wait", "--profile", profile])
+        assert code == 0
+        assert launcher.call_args.kwargs["headless"] is False
+        page.goto.assert_not_called()
+        assert "HomeManager" in page.set_content.call_args.args[0]
+        context.close.assert_called_once()
+
+    def test_login_session_survives_between_driver_runs(self):
+        import time as _time
+        from unittest.mock import MagicMock
+
+        driver = module()
+        now = _time.time()
+        cookies = [
+            {"name": "sid", "value": "a", "domain": "portal.example", "path": "/", "expires": -1},
+            {"name": "keep", "value": "b", "domain": "portal.example", "path": "/", "expires": now + 3600},
+            {"name": "old", "value": "c", "domain": "portal.example", "path": "/", "expires": now - 10},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp)
+            first = MagicMock()
+            first.cookies.return_value = cookies
+            driver.save_session(first, profile)
+            saved = profile / "session.json"
+            assert saved.stat().st_mode & 0o777 == 0o600
+            second = MagicMock()
+            driver.restore_session(second, profile)
+            restored = second.add_cookies.call_args.args[0]
+            assert [c["name"] for c in restored] == ["sid", "keep"]
+            saved.write_text("not json")
+            third = MagicMock()
+            driver.restore_session(third, profile)
+            third.add_cookies.assert_not_called()
+
+    def test_every_run_restores_then_saves_the_session(self):
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock, patch
+
+        class BrowserError(Exception):
+            pass
+
+        page = MagicMock()
+        page.url = "about:blank"
+        context = MagicMock(pages=[page])
+        context.browser.version = "test"
+        context.cookies.return_value = [{"name": "sid", "value": "a", "domain": "d", "path": "/", "expires": -1}]
+        playwright = MagicMock()
+        playwright.__enter__.return_value.chromium.launch_persistent_context.return_value = context
+        api = SimpleNamespace(Error=BrowserError, sync_playwright=lambda: playwright)
+        driver = module()
+        with (
+            tempfile.TemporaryDirectory() as profile,
+            patch.dict(sys.modules, {"playwright": SimpleNamespace(), "playwright.sync_api": api}),
+            patch.object(driver, "browser_path", return_value=None),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            assert driver.main(["selftest", "--profile", profile]) == 0
+            context.add_cookies.assert_not_called()
+            assert json.loads((Path(profile) / "session.json").read_text())[0]["name"] == "sid"
+            assert driver.main(["selftest", "--profile", profile]) == 0
+            context.add_cookies.assert_called_once()
+
     def test_read_command_with_missing_dependency_is_offline_and_isolated(self):
         import sys
         from unittest.mock import patch
@@ -462,6 +548,37 @@ class RealBrowserTest(unittest.TestCase):
         assert [e["decision"] for e in entries if "decision" in e] == ["timeout", "approve"]
         assert [e["target"] for e in entries if e["event"] == "change"] == ["Editar", "Rótulo", "Salvar"]
         assert entries[-1]["event"] == "completed"
+
+    def test_login_in_one_browser_run_is_still_valid_in_the_next(self):
+        from playwright.sync_api import sync_playwright
+
+        login = """<meta charset="utf-8"><title>Login</title><p id="who"></p>
+        <script>document.cookie = location.search.includes('login') ? 'sid=ok; path=/' : document.cookie;
+        document.getElementById('who').textContent = document.cookie.includes('sid=ok') ? 'conectado' : 'anonimo';
+        </script>"""
+        driver = module()
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp) / "browser"
+            for url, expected in (
+                ("https://portal.example/?login", "conectado"),
+                ("https://portal.example/", "conectado"),
+            ):
+                with sync_playwright() as playwright:
+                    context = playwright.chromium.launch_persistent_context(
+                        str(profile),
+                        headless=True,
+                        chromium_sandbox=True,
+                        executable_path=os.environ.get("HM_BROWSER") or None,
+                    )
+                    context.route(
+                        "https://portal.example/**", lambda r: r.fulfill(body=login, content_type="text/html")
+                    )
+                    driver.restore_session(context, profile)
+                    page = context.pages[0] if context.pages else context.new_page()
+                    page.goto(url)
+                    assert page.locator("#who").inner_text() == expected
+                    driver.save_session(context, profile)
+                    context.close()
 
     def test_driver_selftest_runs_with_the_chromium_sandbox(self):
         with tempfile.TemporaryDirectory() as profile:

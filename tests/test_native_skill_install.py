@@ -1,4 +1,4 @@
-"""Offline CLI contracts: a private HOME and an allowlist-only gh on an otherwise empty PATH."""
+"""Offline CLI contracts: a private HOME and an allowlist-only curl on an otherwise empty PATH."""
 
 import fcntl
 import hashlib
@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/install_skill.py"
-REPO = "repositories/1473915240/contents/"
+RAW = "https://raw.githubusercontent.com/moshe1231/homemanager-ai/"
 MANIFEST = "distribution/skill-manifest.json"
 ORIGINAL = ("SKILL.md", "scripts/field_report.py", "references/field-guide.md", "examples/survey.csv", "NOTICE.md")
 PREVIOUS = (
@@ -29,25 +29,26 @@ PREVIOUS = (
 FILES = (*ORIGINAL, "scripts/compare_reads.py", "scripts/hm_browser.py", "references/portal.md")
 V1, V2 = "a" * 40, "b" * 40
 
-# Reject every non-raw request and any URL outside the pinned test fixture. No network client.
-GH = """\
-import base64, json, os, sys
+# HTTPS-only, fail-on-error requests for the pinned fixture. No network client.
+CURL = """\
+import json, os, sys
 from pathlib import Path
 root = Path(os.environ['FIXTURE'])
 args = sys.argv[1:]
 with (root / 'calls').open('a') as log:
     print(json.dumps(args), file=log)
-assert args.pop(0) == 'api' and args.count('--hostname') == 1
-assert args.pop(args.index('--hostname') + 1) == 'github.com'
-args.remove('--hostname')
-assert '-H' not in args and '--header' not in args
-assert len(args) == 1
+assert '-f' in ''.join(a for a in args if a.startswith('-') and not a.startswith('--'))
+assert args[args.index('--proto') + 1] == '=https' and args[args.index('--proto-redir') + 1] == '=https'
+url = args[-1]
 index = json.loads((root / 'index').read_bytes())
-data = (root / index[args[0]]).read_bytes()
-if os.environ.get('CORRUPT') and os.environ['CORRUPT'] + '?ref=' in args[0]:
+if url not in index:
+    sys.exit(22)
+data = (root / index[url]).read_bytes()
+if os.environ.get('CORRUPT') and url.endswith('/' + os.environ['CORRUPT']):
     data += b'corrupt'
-size = len(data) + (1 if os.environ.get('LIE_SIZE') and os.environ['LIE_SIZE'] + '?ref=' in args[0] else 0)
-json.dump({'encoding': 'base64', 'size': size, 'content': base64.b64encode(data).decode()}, sys.stdout)
+if os.environ.get('OVERSIZE') and url.endswith('/' + os.environ['OVERSIZE']):
+    data = b'x' * 1_000_001
+sys.stdout.buffer.write(data)
 """
 
 
@@ -64,9 +65,9 @@ class NativeSkillInstall(unittest.TestCase):
         self.home.mkdir()
         bin_dir = self.box / "bin"
         bin_dir.mkdir()
-        self.gh = bin_dir / "gh"
-        self.gh.write_text(f"#!{sys.executable} -I\n{GH}")
-        self.gh.chmod(0o700)
+        self.curl = bin_dir / "curl"
+        self.curl.write_text(f"#!{sys.executable} -I\n{CURL}")
+        self.curl.chmod(0o700)
         self.env = {
             "PATH": str(bin_dir),
             "HOME": str(self.home),
@@ -88,7 +89,7 @@ class NativeSkillInstall(unittest.TestCase):
             path = src / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-            urls[f"{REPO}{name}?ref={ref}"] = str(path.relative_to(self.box))
+            urls[f"{RAW}{ref}/{name}"] = str(path.relative_to(self.box))
         index.write_text(json.dumps(urls))
 
     def cli(self, action="install", agent="codex", ref=V1, *, ok=True, extra_env=None):
@@ -132,8 +133,8 @@ class NativeSkillInstall(unittest.TestCase):
         assert {name: (dest / name).read_bytes() for name in FILES} == self.payload
         assert not (dest / "scripts/field_report.py").stat().st_mode & 0o111
         calls = [json.loads(line) for line in (self.box / "calls").read_text().splitlines()]
-        requests = [next(arg for arg in call if arg.startswith(REPO)) for call in calls]
-        assert requests[0] == f"{REPO}{MANIFEST}?ref={V1}"
+        requests = [call[-1] for call in calls]
+        assert requests[0] == f"{RAW}{V1}/{MANIFEST}"
         assert sorted(requests) == sorted(json.loads((self.box / "index").read_text()))
 
     def test_upgrade_the_extension_layout_without_deleting_foreign_content(self):
@@ -164,7 +165,7 @@ class NativeSkillInstall(unittest.TestCase):
     def test_payload_transport_is_byte_exact_and_detects_corruption(self):
         cases = (
             ({"CORRUPT": "scripts/hm_browser.py"}, "digest mismatch"),
-            ({"LIE_SIZE": "SKILL.md"}, "invalid response"),
+            ({"OVERSIZE": "SKILL.md"}, "invalid response"),
         )
         for env, message in cases:
             with self.subTest(env=env):
@@ -199,7 +200,7 @@ class NativeSkillInstall(unittest.TestCase):
         self.cli(ref=V2)
         assert (dest / "scripts/hm_browser.py").read_bytes() == self.payload["scripts/hm_browser.py"]
         assert (dest / "scripts/compare_reads.py").is_file()
-        self.gh.unlink()
+        self.curl.unlink()
         self.cli("uninstall", ref=V2)
         assert not dest.exists()
 
@@ -222,7 +223,7 @@ class NativeSkillInstall(unittest.TestCase):
         assert metadata() == before
         self.cli(ref=V2)
         assert (dest / "SKILL.md").read_bytes() == b"second revision"
-        self.gh.unlink()
+        self.curl.unlink()
         self.cli("uninstall", ref=V1, ok=False)
         assert (dest / "SKILL.md").read_bytes() == b"second revision"
         self.cli("uninstall", ref=V2)
@@ -243,7 +244,7 @@ class NativeSkillInstall(unittest.TestCase):
                     self.cli("uninstall", agent)
                     assert not dest.exists()
 
-    def test_invalid_selector_or_ref_never_calls_gh(self):
+    def test_invalid_selector_or_ref_never_downloads(self):
         for ref in ("main", "", V1[:-1], V1 + "0", "x" * 40, V1 + "\n", "--hostname=elsewhere"):
             with self.subTest(ref=ref):
                 self.cli(ref=ref, ok=False)
@@ -376,8 +377,8 @@ class NativeSkillInstall(unittest.TestCase):
             assert (backup / "SKILL.md").read_bytes() == self.payload["SKILL.md"]
             assert list(parent.iterdir()) == [work]
 
-    def test_relative_path_entry_cannot_select_gh_from_current_directory(self):
-        self.gh.rename(self.home / "gh")
+    def test_relative_path_entry_cannot_select_curl_from_current_directory(self):
+        self.curl.rename(self.home / "curl")
         self.env["PATH"] = "."
         self.cli(ok=False)
         assert not (self.box / "calls").exists()
@@ -396,6 +397,54 @@ class NativeSkillInstall(unittest.TestCase):
             failure,
         ):
             ns["trusted_dir"](self.home, True)
+
+    def test_browser_runtime_needs_python_310_and_explains_how_to_get_it(self):
+        ns = runpy.run_path(str(SCRIPT))
+        pick = ns["venv_interpreter"]
+        with patch.object(sys, "version_info", (3, 12, 0)):
+            assert pick() == sys.executable
+        newer = self.box / "bin/python3.12"
+        newer.write_text("#!/bin/sh\n")
+        newer.chmod(0o700)
+        with patch.object(sys, "version_info", (3, 9, 6)), patch.dict(os.environ, self.env, clear=True):
+            assert pick() == str(newer)
+            newer.unlink()
+            assert pick() is None
+            ns["browser_setup"].__globals__["venv_interpreter"] = lambda: None
+            with patch.dict(os.environ, {"HOMEMANAGER_AI_SKIP_BROWSER": "0"}):
+                message = ns["browser_setup"](self.home)
+        assert "Python 3.10" in message and "python.org" in message
+
+    def test_browser_setup_tries_each_installed_browser_until_one_starts_sandboxed(self):
+        ns = runpy.run_path(str(SCRIPT))
+        setup = ns["browser_setup"]
+        home = self.home / ".homemanager-ai"
+        venv_python = home / "venv/bin/python"
+        venv_python.parent.mkdir(parents=True)
+        venv_python.write_text("")
+        tried = []
+
+        def fake_run(argv, **kwargs):
+            if argv[-1] == "selftest":
+                chosen = json.loads((home / "browser.json").read_text()).get("executable")
+                tried.append(chosen)
+                ok = chosen == "/opt/google/chrome/chrome"
+                out = '{"ok": true}' if ok else '{"ok": false, "error": "BROWSER_UNAVAILABLE"}'
+                return subprocess.CompletedProcess(argv, 0 if ok else 2, out, "")
+            if "import sys" in " ".join(map(str, argv)):
+                return subprocess.CompletedProcess(argv, 0, "True\n", "")
+            return subprocess.CompletedProcess(argv, 0, ns["PLAYWRIGHT"] + "\n", "")
+
+        g = setup.__globals__
+        g["find_browsers"] = lambda: ["/cache/ms-playwright/chromium-1/chrome", "/opt/google/chrome/chrome"]
+        with (
+            patch.dict(os.environ, {**self.env, "HOMEMANAGER_AI_SKIP_BROWSER": "0"}, clear=True),
+            patch.object(subprocess, "run", side_effect=fake_run),
+        ):
+            message = setup(self.home / "skill")
+        assert tried == ["/cache/ms-playwright/chromium-1/chrome", "/opt/google/chrome/chrome"], tried
+        assert message.startswith("browser ready") and "/opt/google/chrome/chrome" in message
+        assert json.loads((home / "browser.json").read_text()) == {"executable": "/opt/google/chrome/chrome"}
 
     def test_promotion_failure_restores_previous_tree(self):
         self.cli()

@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "files": {
-    "NOTICE.md": "8f18f3a2403294c89cc63a254ca97c6861635f28114009493107c0a9730cc47f",
-    "SKILL.md": "2bb7d50cdfbaa68bbce07ab65ca8a352ab846bb8ad7158bec62e462aca5a30ea",
+    "NOTICE.md": "dc4ec9d7922bfcc53342eefe3a19e6ee607e83e9f791bd976770c13090708b00",
+    "SKILL.md": "23839291351e4c5c00ffed1e40f94db9374d4d801c02aace4cdf0d6c9dfcf5c6",
     "examples/survey.csv": "8a3438f18e1d8d4b4f46e39ae9f867411a1847d4d328b3522bd2c21a34b3de08",
     "references/field-guide.md": "797b01344b02239260d035d138a688b9629de7b01dfb7eedc9285eecd051887b",
     "references/portal.md": "cb0a030b90fdfb1ae9078d7854fccfc517fdbc25bdfff75e00be96ecf471dda4",
     "scripts/compare_reads.py": "e7ffe8a0e86dfe5a180764c3b12b9e94e695791ebcfbf5814826f77b6cfb1f31",
     "scripts/field_report.py": "3b9eb5f50564c1cfda6454059dd8309f6811dc8f7e132920c7c3e72447cd149d",
-    "scripts/hm_browser.py": "41e6804d1209bd5d13d12ee1b6cbfce1a623053a5a812cee62f83bd803a2ebc6"
+    "scripts/hm_browser.py": "1bdccab0d9c04a0a66fdb085b9fe0ee0f1f4a61aec1318b286ae65c99ca9e7d5"
   }
 }

@@ -2,13 +2,13 @@
 
 **PT-BR.** A licença MIT integral abaixo acompanha a skill neste arquivo, sem exigir outro arquivo no payload instalado. Ela cobre somente o código e a documentação próprios autorizados nesta árvore do repositório, incluindo esta skill. Dependências e materiais de terceiros mantêm suas respectivas licenças, avisos e condições.
 
-Este repositório segue privado. A adoção da MIT não autoriza a equipe ou os agentes a publicar o repositório, enviar pacotes a registros públicos ou divulgar materiais privados; publicação exige autorização separada e revisão de direitos e de conteúdo. Essa regra de operação não restringe os direitos que a MIT concede sobre o material coberto.
+O repositório foi publicado com autorização do mantenedor na versão 0.1.0 experimental. Materiais privados, credenciais e dados de clientes não fazem parte dele.
 
 HomeManager AI é um projeto independente, sem afiliação, certificação ou endosso do fabricante. Marcas e materiais de terceiros pertencem aos respectivos titulares; este aviso não os relicencia nem concede direitos do fabricante. A skill não inclui cópias de manuais, telas, código proprietário ou dados de instalações de terceiros.
 
 **EN.** The full MIT license below accompanies the skill in this file, without requiring another file in the installed payload. It covers only authorized original code and documentation in this repository tree, including this skill. Third-party dependencies and materials retain their own licenses, notices and terms.
 
-This repository remains private. Adopting MIT does not authorize the team or agents to publish the repository, upload packages to public registries, or disclose private materials; publication requires separate authorization and a rights and content review. This operational rule does not restrict rights granted by MIT for covered material.
+The repository was published with the maintainer's authorization as version 0.1.0, experimental. Private materials, credentials and customer data are not part of it.
 
 HomeManager AI is independent and is not affiliated with, certified by, or endorsed by the manufacturer. Third-party marks and materials belong to their respective owners and are not relicensed by this notice, which grants no manufacturer rights. The skill does not include copies of third-party manuals, screens, proprietary code, or installation data.
 

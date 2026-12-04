@@ -1,6 +1,6 @@
 ---
 name: homemanager-ai
-description: Consulte telas e prepare a programação de HomePads.
+description: Consulte, programe e documente um sistema HomeManager pelo navegador.
 ---
 
 # HomeManager AI
@@ -10,15 +10,16 @@ Versão 0.1.0 experimental. Consulta, programação e personalização pela inte
 ## Acesso
 
 1. Instale a skill (comando do README). O instalador prepara `~/.homemanager-ai/venv` com Playwright e localiza um Chromium.
-2. Abra o login: `python3 -ISB "$SKILL_DIR/scripts/hm_browser.py" open "https://SEU-ENDERECO-OFICIAL" --wait`. Entre com seu usuário, segundo fator e sistema. A sessão fica no perfil local `~/.homemanager-ai/browser`; nenhuma senha passa pelo agente.
-3. Confirme o alvo: peça `snapshot` ou `tables` e confira o nome do sistema exibido. Não prossiga se não for o sistema certo.
-4. O perfil é seu. Não copie cookies, não compartilhe o perfil e não use a sessão de outra pessoa.
+2. O integrador faz o login uma vez, no Terminal dele: `python3 -ISB "$SKILL_DIR/scripts/hm_browser.py" open --wait`. Ele digita o endereço, entra com usuário e segundo fator e pressiona Enter; a sessão fica salva em `~/.homemanager-ai/browser`. Nenhuma senha passa pelo agente. Se uma leitura mostrar a tela de login, a sessão expirou: peça que ele repita esse comando, não tente entrar por ele.
+3. Peça o endereço do HomeManager (o integrador informa no chat) e use-o em `--url` e em `goto`. Confirme o alvo com `snapshot` ou `tables` e confira o nome do sistema exibido. Não prossiga se não for o sistema certo.
+4. O perfil é do integrador. Não copie cookies, não compartilhe o perfil e não use a sessão de outra pessoa.
 
 Onde fica a pasta instalada: `$HOME/.agents/skills/homemanager-ai` (Codex), `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/homemanager-ai` (Claude Code) e `${HERMES_HOME:-$HOME/.hermes}/skills/homemanager-ai` (Hermes). Detalhes e comandos: [references/portal.md](references/portal.md). Ficha documental sem acesso: [references/field-guide.md](references/field-guide.md).
 
 ## Trabalho em linguagem natural
 
 - **Consultar.** «Liste os ambientes e módulos deste sistema», «mostre os HomePads e as ações de cada botão». Use `snapshot` e `tables`; cite apenas o que a tela mostra. Lacuna não é zero.
+- **Diagnosticar e documentar.** Conflitos, entradas compartilhadas, teclas sem função e tabelas técnicas saem das leituras; diga de qual tela veio cada dado e o que não foi possível ler.
 - **Programar uma tecla.** Peça o antes e o pretendido por gesto (clique e pressão longa), com o dispositivo nomeado. Leia o editor oficial, monte os passos com papéis, rótulos e textos exatos vistos na tela, mostre o plano no chat e execute `run passos.json`. O integrador confere a lista na aba de confirmação do navegador e decide. Grave **uma lista inteira por evento**, sem acumular ações antigas nem tocar nos demais eventos.
 - **Personalizar teclas.** Ícone, rótulo e posição são personalização no ADM; não confunda com a ação gravada no evento.
 - **Configurar ações.** Iluminação, cortina e mídia pelos editores oficiais, pelo mesmo fluxo de confirmação. Não acione cargas, não use modo de teste e não altere o que não foi pedido.
