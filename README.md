@@ -6,7 +6,7 @@ HomeManager AI v0.1.0: uma skill compartilhada para consultar telas autorizadas,
 
 ## Instalar: copie o comando do seu agente
 
-No computador em que o agente roda, use `sh`, Bash ou zsh com `python3` (3.9+), `shasum` e a [CLI do GitHub](https://cli.github.com/). Se ainda não entrou, execute `gh auth login --hostname github.com --web` uma vez. Não há clone, `sudo` nem instalação manual: o instalador cria `~/.homemanager-ai/venv` com Playwright e usa um Chromium já presente (ou instala um).
+No computador em que o agente roda, use `sh`, Bash ou zsh com `python3` (3.9+), `shasum` e a [CLI do GitHub](https://cli.github.com/). Se ainda não entrou, execute `gh auth login --hostname github.com --web` uma vez. Enquanto o repositório estiver privado, sua conta GitHub precisa ter acesso. Não há clone, `sudo` nem instalação manual: o instalador cria `~/.homemanager-ai/venv` com Playwright e usa um Chromium já presente (ou instala um).
 
 ### Codex CLI
 

@@ -6,7 +6,7 @@ HomeManager AI v0.1.0: one shared skill for authorized page reading, HomePad pro
 
 ## Install: copy the command for your agent
 
-On the machine that runs the agent, use `sh`, Bash or zsh with `python3` (3.9+), `shasum` and the [GitHub CLI](https://cli.github.com/). If not yet signed in, run `gh auth login --hostname github.com --web` once. No clone, `sudo` or manual package installation: the installer creates `~/.homemanager-ai/venv` with Playwright and uses an existing Chromium (or installs one).
+On the machine that runs the agent, use `sh`, Bash or zsh with `python3` (3.9+), `shasum` and the [GitHub CLI](https://cli.github.com/). If not yet signed in, run `gh auth login --hostname github.com --web` once. While the repository is private, your GitHub account must have access. No clone, `sudo` or manual package installation: the installer creates `~/.homemanager-ai/venv` with Playwright and uses an existing Chromium (or installs one).
 
 ### Codex CLI
 
