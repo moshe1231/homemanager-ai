@@ -2,7 +2,7 @@
 
 [Português](README.md) · [Browser operation](skills/homemanager-ai/references/portal.md) · [Notices](skills/homemanager-ai/NOTICE.md)
 
-One skill for the integrator to work on their **own** HomeManager system with the agent they already use. The agent drives a local Chromium through Playwright: you sign in, it surveys, programs keys, customizes HomePads, configures actions and writes documentation — through the official interface and with your authorization.
+HomeManager AI v0.1.0: one shared skill for authorized page reading, HomePad programming plans, comparing readings and technical documentation. Uses local Playwright; you sign in yourself. **Real HomeManager programming has not been validated. Automatic writes are disabled in this version, even with `--allow-write`.**
 
 ## Install: copy the command for your agent
 
@@ -11,19 +11,19 @@ On the machine that runs the agent, use `sh`, Bash or zsh with `python3` (3.9+),
 ### Codex CLI
 
 ```sh
-(set -eu; r=97ad77af339eba9088d740d3ebd009a02034d261; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 386ae99cdd486f0d09c47ddfee6663b9fba0b44af4373e0132203a10573db36b "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
+(set -eu; r=d2cd18952e0ca3df8178cf13705e71e28322b925; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
 ```
 
 ### Claude Code
 
 ```sh
-(set -eu; r=97ad77af339eba9088d740d3ebd009a02034d261; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 386ae99cdd486f0d09c47ddfee6663b9fba0b44af4373e0132203a10573db36b "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
+(set -eu; r=d2cd18952e0ca3df8178cf13705e71e28322b925; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
 ```
 
 ### Hermes Agent
 
 ```sh
-(set -eu; r=97ad77af339eba9088d740d3ebd009a02034d261; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 386ae99cdd486f0d09c47ddfee6663b9fba0b44af4373e0132203a10573db36b "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
+(set -eu; r=d2cd18952e0ca3df8178cf13705e71e28322b925; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
 ```
 
 ## First use
@@ -38,9 +38,9 @@ Claude uses `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/homemanager-ai`; Hermes 
 
 2. Start a new agent session and ask:
 
-> Use the homemanager-ai skill. List the environments and modules of the open system, show the HomePads and the click and hold actions of each button. Do not change anything.
+> Use the homemanager-ai skill to read the report at https://YOUR-OFFICIAL-ADDRESS/REPORT with my already authenticated access. Summarize only the visible keys and actions and state what you could not read. Do not change anything.
 
-3. To program, name the key, the gesture and the intended result. The agent shows the current and intended lists, asks for your authorization, then writes with `--allow-write` and reads the screen back. Every write is logged in `~/.homemanager-ai/browser/audit.log`.
+3. Name the key, gesture and intended result. The agent prepares the current/intended comparison. Only the integrator saves in the official UI; the skill does not execute that step. The agent can compare authorized before/after readings without claiming it programmed the system.
 
 Rules and commands: [portal.md](skills/homemanager-ai/references/portal.md). Documentation-only survey: [field-guide.md](skills/homemanager-ai/references/field-guide.md).
 
@@ -52,4 +52,4 @@ Rules and commands: [portal.md](skills/homemanager-ai/references/portal.md). Doc
 
 ## Limits
 
-Playwright and Chromium are local dependencies. The interface may change: the agent reads the screen instead of relying on fixed routes. A confirmed save does not prove physical switching, shade travel or dimming. The browser profile holds the authenticated session and must be treated as a credential. No open-source license granted; HomeManager AI is independent and has no manufacturer endorsement.
+Playwright and Chromium are local dependencies. The interface may change: the agent reads the screen instead of relying on fixed routes. A confirmed save does not prove physical switching, shade travel or dimming. The browser profile holds the authenticated session and must be treated as a credential. Authorized own code and documentation are [MIT](LICENSE.md); dependencies retain their licenses. No manufacturer endorsement. Chromium sandbox is explicitly required, without a disabling fallback. The browser sandbox **does not isolate the session from an agent** with shell access as the same user; this is not an independent approval boundary.
