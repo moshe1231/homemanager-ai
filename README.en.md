@@ -39,19 +39,19 @@ Open the Terminal, copy the command for your agent, paste it and press Enter. Yo
 ### Codex CLI
 
 ```sh
-(set -eu; r=234a1e408ccbd88c6ac7066ae1449213c4f35ae3; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
+(set -eu; r=874603324a37ba5f7b96180b6d84db9697493e66; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
 ```
 
 ### Claude Code
 
 ```sh
-(set -eu; r=234a1e408ccbd88c6ac7066ae1449213c4f35ae3; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
+(set -eu; r=874603324a37ba5f7b96180b6d84db9697493e66; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
 ```
 
 ### Hermes Agent
 
 ```sh
-(set -eu; r=234a1e408ccbd88c6ac7066ae1449213c4f35ae3; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
+(set -eu; r=874603324a37ba5f7b96180b6d84db9697493e66; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
 ```
 
 The command downloads exactly this version, checks the installer's fingerprint (SHA-256) before running it and checks every file of the skill. It then places the skill in the agent's folder and prepares the browser in `~/.homemanager-ai`. At the end it prints:
@@ -154,19 +154,19 @@ Run the command for your agent:
 **Codex CLI**
 
 ```sh
-(set -eu; r=234a1e408ccbd88c6ac7066ae1449213c4f35ae3; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" uninstall codex --ref "$r")
+(set -eu; r=874603324a37ba5f7b96180b6d84db9697493e66; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" uninstall codex --ref "$r")
 ```
 
 **Claude Code**
 
 ```sh
-(set -eu; r=234a1e408ccbd88c6ac7066ae1449213c4f35ae3; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" uninstall claude --ref "$r")
+(set -eu; r=874603324a37ba5f7b96180b6d84db9697493e66; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" uninstall claude --ref "$r")
 ```
 
 **Hermes Agent**
 
 ```sh
-(set -eu; r=234a1e408ccbd88c6ac7066ae1449213c4f35ae3; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" uninstall hermes --ref "$r")
+(set -eu; r=874603324a37ba5f7b96180b6d84db9697493e66; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto =https --proto-redir =https -o "$f" "https://raw.githubusercontent.com/moshe1231/homemanager-ai/$r/scripts/install_skill.py"; printf '%s  %s\n' 98fc686adfd54d722cad7779f63534636e17c8eb44903c969ca005736a178cd1 "$f" | shasum -a 256 -c -; python3 -ISB "$f" uninstall hermes --ref "$r")
 ```
 
 This removes only the skill. To also delete the saved HomeManager session and the skill's browser (for all agents), run:

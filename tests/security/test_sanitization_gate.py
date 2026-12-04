@@ -106,6 +106,24 @@ def test_san01_allowed_synthetic_values_pass(repo: Path, denylist: Path) -> None
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+@pytest.mark.parametrize(
+    ("address", "allowed"),
+    [
+        (_J(["noreply", "@", "github.com"]), True),  # committer GitHub records on web merges
+        (_J(["1+someone", "@", "users.noreply.github.com"]), True),
+        (_J(["person", "@", "github.com"]), False),
+        (_J(["noreply", "@", "github.com.attacker.test"]), False),
+        (_J(["noreply", "@", "notgithub.com"]), False),
+    ],
+)
+def test_github_merge_committer_is_the_only_extra_address(
+    repo: Path, denylist: Path, address: str, allowed: bool
+) -> None:
+    (repo / "f.md").write_text(f"committer GitHub <{address}>\n", encoding="utf-8")
+    r = run(repo, denylist, "f.md")
+    assert (r.returncode == 0) is allowed, r.stdout + r.stderr
+
+
 @pytest.mark.parametrize("content", ["client ACME-SECRET-CLIENT", "SYS-REAL-42", "code XQZ"])
 def test_san02_private_denylist_applies_and_hides_the_match(repo: Path, denylist: Path, content: str) -> None:
     (repo / "f.md").write_text(content + "\n", encoding="utf-8")

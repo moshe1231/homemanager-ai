@@ -39,6 +39,8 @@ import sys
 from pathlib import Path, PurePosixPath
 
 ALLOWED_EMAIL_DOMAINS = ("example.com", "example.org", "example.net", "users.noreply.github.com", "invalid")
+# Exact addresses: the committer GitHub itself records on merges made through its interface.
+ALLOWED_EMAILS = frozenset({"noreply@github.com"})
 ALLOWED_IPS = re.compile(r"^(127\.0\.0\.1|0\.0\.0\.0|192\.0\.2\.\d+|198\.51\.100\.\d+|203\.0\.113\.\d+)$")
 
 GENERIC_RULES: list[tuple[str, re.Pattern[str]]] = [
@@ -386,6 +388,8 @@ def scan_text(text: str, rules, path: str = "") -> list[tuple[int, str, str]]:
                 findings.append((n, name, hashlib.sha256(m.group(0).encode()).hexdigest()))
         for m in EMAIL.finditer(line):
             dom = m.group(1).lower()
+            if m.group(0).lower() in ALLOWED_EMAILS:
+                continue
             if not any(dom == d or dom.endswith("." + d) for d in ALLOWED_EMAIL_DOMAINS):
                 findings.append((n, "email", hashlib.sha256(m.group(0).encode()).hexdigest()))
         for m in IPV4.finditer(line):
