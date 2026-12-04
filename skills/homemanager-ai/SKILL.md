@@ -1,11 +1,11 @@
 ---
 name: homemanager-ai
-description: Consulte e programe um sistema HomeManager pelo navegador.
+description: Consulte telas e prepare a programação de HomePads.
 ---
 
 # HomeManager AI
 
-Skill operacional para o integrador trabalhar no **próprio** sistema HomeManager com o agente que já usa. O login é feito por você, no navegador; o agente opera a interface oficial por Playwright, lê o que está na tela e, com sua autorização explícita, grava alterações. Não há conta, servidor ou credencial do projeto embutidos.
+Versão 0.1.0. Consulta de telas autorizadas, preparação de programação e documentação com Playwright. O integrador faz login manual; não há credenciais embutidas. **Gravação automática bloqueada**, inclusive com `--allow-write`. Programação, personalização e releitura em HomeManager real ainda não validadas. Não alegue paridade operacional ou execução que não ocorreu.
 
 ## Acesso
 
@@ -19,16 +19,16 @@ Onde fica a pasta instalada: `$HOME/.agents/skills/homemanager-ai` (Codex), `${C
 ## Trabalho em linguagem natural
 
 - **Consultar.** «Liste os ambientes e módulos deste sistema», «mostre os HomePads e as ações de cada botão». Use `snapshot` e `tables`; cite apenas o que a tela mostra. Lacuna não é zero.
-- **Programar uma tecla.** Peça o antes e o pretendido por gesto (clique e pressão longa), com o dispositivo nomeado. O agente abre o editor oficial, confere a lista atual, mostra o plano e só executa depois da sua autorização. Grave **uma lista inteira por evento**, sem acumular ações antigas; não toque nos demais eventos.
+- **Programar uma tecla.** Peça o antes e o pretendido por gesto (clique e pressão longa), com o dispositivo nomeado. O agente confere os dados autorizados e mostra o plano. O integrador efetua a edição e o salvamento no editor oficial. A proposta descreve **uma lista inteira por evento**, sem acumular ações antigas ou alterar os demais eventos. Não diga que a skill aplicou o plano.
 - **Personalizar teclas.** Ícone, rótulo e posição são personalização no ADM; não confunda com a ação gravada no evento.
 - **Configurar ações.** Iluminação, cortina e mídia pelos editores oficiais. Não acione cargas, não use modo de teste e não altere o que não foi pedido.
-- **Verificar.** Releia a mesma tela após salvar e compare com o plano. `capture` gera um JSON de tabela visível e `scripts/compare_reads.py` confere antes/depois, inclusive o que deveria permanecer igual.
+- **Verificar.** Após o salvamento feito pelo integrador, releia a mesma tela e compare com o plano. `capture` gera um JSON de tabela visível e `scripts/compare_reads.py` confere antes/depois, inclusive o que deveria permanecer igual.
 
 ## Regras de segurança
 
 - Credenciais nunca no chat, na skill ou em arquivo de trabalho. O login é manual, no navegador.
-- Toda ação que grava exige `--allow-write` no comando, e o agente só a usa depois de autorização explícita para aquele escopo. Cada ação fica registrada em `~/.homemanager-ai/browser/audit.log`.
-- Antes de gravar: confirme o sistema, mostre o plano, garanta que existe backup ou que a alteração é reversível.
+- Não executar `click`, `fill`, `select` ou `press`: estão bloqueados no driver. Um argumento, diálogo ou TTY controlável pelo agente não prova consentimento humano. Não contornar via Playwright direto, cópia de perfil ou ferramenta genérica. O perfil sob o mesmo usuário não impede tecnicamente esse contorno; não o anunciar como isolamento. O integrador executa o salvamento na interface oficial.
+- Antes de o integrador salvar: confirme o sistema, mostre o plano e garanta que existe backup ou que a alteração é reversível.
 - Pare em: sistema errado, sessão expirada, estado diferente do plano, erro de persistência ou efeito inesperado.
 - Não invente rotas, seletores, endpoints ou capacidades. Use a interface que o navegador apresenta e leia o resultado.
 - Relatórios e capturas podem conter dados do cliente: ficam na sua máquina; compartilhe só o trecho autorizado.

@@ -1,6 +1,14 @@
 # Estado do projeto
 
-## Produto atual: uma skill no agente do integrador
+## Candidata v0.1.0 — decisão atual
+
+MIT adotada para código e documentação próprios autorizados; dependências e marcas de terceiros não foram relicenciadas. README e NOTICE acompanham essa decisão. Repositório privado e PR nº 5 aguardam autorização final: nenhum merge, tag pública ou release publicado.
+
+Playwright é compartilhado pelos três agentes. O sandbox Chromium é exigido explicitamente (`chromium_sandbox=True`), sem desativação por argumento ou variável. Se o host não permitir, a dependência é informada como incompleta, sem mudar o SO. Os arquivos da skill ficam instalados.
+
+**Limite de autorização:** a sessão sob o mesmo UID do agente não tem uma fronteira independente de aprovação. Não foi criado outro componente para tentar disfarçar isso. Na v0.1.0, `click/fill/select/press` são recusados antes de abrir o navegador, inclusive com `--allow-write`. Somente o integrador salva na interface oficial. Isso não equivale a programação pela skill nem garante contenção de um agente malicioso que tenha acesso ao mesmo perfil por shell. A programação em HomeManager real permanece não validada. O produto operacional completo continua limitado por isso; as afirmações históricas abaixo não prevalecem sobre esta seção.
+
+## Histórico: uma skill no agente do integrador
 
 A [ADR-0016](docs/adr/0016-skill-nativa.md) fixa a entrega: uma skill pessoal no Codex CLI, Claude Code ou Hermes; simulador, motor e ponte são opcionais. O [README](README.md) é a entrada para instalação, primeira tarefa e remoção. O integrador pode trabalhar a partir de uma ficha de levantamento que esteja autorizado a compartilhar. Isso não conecta o agente à central. O uso operacional da referência original não é uma qualificação da distribuição privada para login, escrita, teste físico ou restauração. Não há solicitação de nova bancada nem homologação manual pelo proprietário.
 

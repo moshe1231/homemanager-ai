@@ -1,6 +1,6 @@
 # Distribuição da skill nativa: caminhos e alcance da evidência
 
-A unidade de entrega é a pasta `homemanager-ai/` inteira, incluindo `SKILL.md` e [NOTICE.md](../skills/homemanager-ai/NOTICE.md). A [ADR-0016](adr/0016-skill-nativa.md) separa a orientação pelo agente dos cálculos opcionais pela CLI. O aviso acompanha a pasta; não é uma licença aberta.
+A unidade de entrega é a pasta `homemanager-ai/` inteira, incluindo `SKILL.md` e [NOTICE.md](../skills/homemanager-ai/NOTICE.md). A [ADR-0016](adr/0016-skill-nativa.md) separa a orientação pelo agente dos cálculos opcionais pela CLI. O aviso acompanha a pasta com o texto MIT para o código e documentação próprios autorizados; não licencia terceiros.
 
 | Cliente local | Onde o cliente procura a skill pessoal | O que já se observou no projeto (Linux x86_64, `e5f1804`) |
 | --- | --- | --- |
@@ -12,7 +12,11 @@ A unidade de entrega é a pasta `homemanager-ai/` inteira, incluindo `SKILL.md` 
 
 O [instalador da prévia CLI](INSTALL-PREVIEW.md) copiava apenas `SKILL.md` para a geração: seu recibo não atesta que o aviso ou a pasta completa da entrega nativa chegaram ao destino. Para o PR privado, basta declarar o escopo e essa diferença; só uma alegação futura de instalação ou tarefa ponta a ponta exigirá evidência do respectivo pacote, cliente e versão.
 
-## Alcance da revisão seguinte
+## v0.1.0 — alcance atual
+
+Os comandos do README fixam a revisão do pacote com SHA-256 do instalador e manifesto fechado de oito arquivos. A licença MIT acompanha a instalação em `NOTICE.md`. O sandbox Chromium é exigido explicitamente. A v0.1.0 recusa comandos mutáveis mesmo com `--allow-write`; só o integrador salva na interface oficial. Isso evita autoaprovação pelo flag no driver, mas não isola uma sessão de um agente sob o mesmo usuário. Programação em HomeManager real não validada; instalação nos destinos não é inferência operacional.
+
+## Histórico: revisão anterior
 
 O pacote atual está fixado em `dcfb3e32bfc1377af6a5e3262e63774960eb95ab`. O [driver de navegador](../skills/homemanager-ai/references/portal.md) e o comparador pertencem à mesma skill. O instalador prepara `~/.homemanager-ai/venv` com Playwright, localiza um Chromium e atualiza os layouts anteriores (5 e 11 arquivos) apenas se o recibo, a árvore inteira e os hashes forem válidos. O agente opera a interface oficial; a sessão é criada por login manual do integrador e as escritas exigem `--allow-write` e ficam em `audit.log`. O [inventário de reaproveitamento](ORIGEM-E-OPERACAO.md) indica onde terminava a pasta original e onde começava o código do piloto.
 

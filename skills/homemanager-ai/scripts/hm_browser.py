@@ -3,10 +3,10 @@
 
 The operator signs in manually in the browser opened by ``open --wait``; the
 profile keeps that session for later commands. Credentials never pass through
-this tool. Reads are always allowed. Mutating actions need ``--allow-write``
-and are appended to ``audit.log`` in the profile directory; that flag is a
-cooperative control for authorized work, not a boundary against a malicious
-agent.
+this tool. Version 0.1.0 does not execute mutating actions: --allow-write cannot
+prove human consent. The integrator performs saves directly in the official
+browser UI. A same-user browser profile is NOT isolated from an agent with shell
+access; this tool does not claim such a security boundary.
 
 Commands (each prints one JSON object):
   open URL [--wait]           launch the persistent browser; --wait keeps it open
@@ -14,14 +14,11 @@ Commands (each prints one JSON object):
   snapshot [--limit N]        visible text and the accessibility tree
   tables [--limit N]          visible tables as rows
   capture FILE [--table N]    write a compare_reads.py capture (https only)
-  click (--role R --name N | --text T) [--allow-write]
-  fill --label L --value V [--allow-write]
-  select --label L --value V [--allow-write]
-  press --key K [--allow-write]
+  click, fill, select, press   legacy commands; always refused in v0.1.0
   screenshot FILE
   selftest                    open about:blank and report the browser version
 
-Global options: --profile DIR, --browser PATH, --headless, --no-sandbox,
+Global options: --profile DIR, --browser PATH, --headless,
 --timeout MS. When Playwright is absent here but present in the installer's
 venv, the script re-executes itself with that interpreter.
 """
@@ -144,16 +141,38 @@ STEPS = {
 }
 
 
+def valid_url(value) -> bool:
+    """Only ordinary HTTPS navigation, never executable or local URL schemes."""
+    if not isinstance(value, str) or any(ord(c) <= 32 or c == "\\" for c in value):
+        return False
+    try:
+        parsed = urlsplit(value)
+        return bool(
+            parsed.scheme == "https"
+            and parsed.hostname
+            and parsed.port != 0
+            and parsed.username is None
+            and parsed.password is None
+        )
+    except ValueError:
+        return False
+
+
 def execute(page, steps, args, profile, errors) -> int:
-    """Run a bounded list of UI steps in one browser session; writes need --allow-write."""
+    """Run bounded reading steps; preflight the entire list before navigation."""
     if not isinstance(steps, list) or not 0 < len(steps) <= 50:
         return fail("USAGE", "steps must be a non-empty list of at most 50 objects")
+    for step in steps:
+        if isinstance(step, dict) and "goto" in step:
+            options = step["goto"]
+            if not isinstance(options, dict) or not valid_url(options.get("url")):
+                return fail("INVALID_URL", "navigation requires an HTTPS URL without embedded credentials")
     results = []
     for step in steps:
         if not isinstance(step, dict) or len(step) != 1:
             return fail("USAGE", "each step is one object with a single command")
         command, options = next(iter(step.items()))
-        if command not in STEPS or (command in MUTATING and not args.allow_write):
+        if command not in STEPS or command in MUTATING:
             return fail("WRITE_NOT_AUTHORIZED" if command in MUTATING else "USAGE", f"step not allowed: {command}")
         if not isinstance(options, dict) or not set(options) <= set(STEPS[command]):
             return fail("USAGE", f"invalid options for {command}")
@@ -181,29 +200,6 @@ def execute(page, steps, args, profile, errors) -> int:
                     json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
                 )
                 results.append({"step": command, "file": options["file"], "rows": len(document["rows"])})
-            elif command == "click":
-                if options.get("role") and options.get("name"):
-                    page.get_by_role(options["role"], name=options["name"]).first.click()
-                    target = options["name"]
-                elif options.get("text"):
-                    page.get_by_text(options["text"]).first.click()
-                    target = options["text"]
-                else:
-                    return fail("USAGE", "click needs role+name or text")
-                audit(profile, {"action": "click", "target": target, "url": page.url})
-                results.append({"step": command, "target": target, "url": page.url})
-            elif command == "fill":
-                page.get_by_label(options["label"]).first.fill(options["value"])
-                audit(profile, {"action": "fill", "target": options["label"], "url": page.url})
-                results.append({"step": command, "target": options["label"]})
-            elif command == "select":
-                page.get_by_label(options["label"]).first.select_option(label=options["value"])
-                audit(profile, {"action": "select", "target": options["label"], "url": page.url})
-                results.append({"step": command, "target": options["label"]})
-            elif command == "press":
-                page.keyboard.press(options["key"])
-                audit(profile, {"action": "press", "target": options["key"], "url": page.url})
-                results.append({"step": command})
             elif command == "expect_text":
                 body = page.locator("body").inner_text()
                 if options["text"] not in body:
@@ -225,12 +221,24 @@ def run(args: argparse.Namespace) -> int:
             return fail("USAGE", "steps must be a non-empty list of at most 50 objects")
         for step in steps:
             name = next(iter(step), None) if isinstance(step, dict) and len(step) == 1 else None
-            if name in MUTATING and not args.allow_write:
+            if name == "goto":
+                options = step[name]
+                if not isinstance(options, dict) or not valid_url(options.get("url")):
+                    return fail("INVALID_URL", "navigation requires an HTTPS URL without embedded credentials")
+            if name in MUTATING:
                 return fail(
-                    "WRITE_NOT_AUTHORIZED", "repeat with --allow-write only after explicit operator authorization"
+                    "WRITE_NOT_AUTHORIZED",
+                    "Automated writes are disabled in v0.1.0; the integrator must save in the official UI",
                 )
-    if args.command in MUTATING and not args.allow_write:
-        return fail("WRITE_NOT_AUTHORIZED", "repeat with --allow-write only after explicit operator authorization")
+    if args.command in MUTATING:
+        return fail(
+            "WRITE_NOT_AUTHORIZED",
+            "Automated writes are disabled in v0.1.0; the integrator must save in the official UI",
+        )
+    if (args.command in {"open", "goto"} and not valid_url(args.value)) or (
+        args.url is not None and not valid_url(args.url)
+    ):
+        return fail("INVALID_URL", "navigation requires an HTTPS URL without embedded credentials")
     profile = Path(args.profile).expanduser()
     profile.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
@@ -241,14 +249,13 @@ def run(args: argparse.Namespace) -> int:
 
     launch: dict[str, object] = {
         "user_data_dir": str(profile),
-        "headless": bool(args.headless),
+        "headless": args.command != "open" or bool(args.headless),
+        "chromium_sandbox": True,
         "timeout": args.timeout,
     }
     executable = browser_path(args.browser)
     if executable:
         launch["executable_path"] = executable
-    if args.no_sandbox or os.environ.get("HOMEMANAGER_AI_NO_SANDBOX") == "1":
-        launch["args"] = ["--no-sandbox"]
 
     with sync_playwright() as playwright:
         try:
@@ -311,27 +318,6 @@ def run(args: argparse.Namespace) -> int:
                     }
                 )
 
-            if command == "click":
-                if args.role and args.name:
-                    page.get_by_role(args.role, name=args.name).first.click()
-                elif args.text:
-                    page.get_by_text(args.text).first.click()
-                else:
-                    return fail("USAGE", "click needs --role and --name, or --text")
-                audit(profile, {"action": "click", "target": args.name or args.text, "url": page.url})
-                return emit({"ok": True, "action": "click", "url": page.url, "title": page.title()})
-            if command == "fill":
-                page.get_by_label(args.label).first.fill(args.value)
-                audit(profile, {"action": "fill", "target": args.label, "url": page.url})
-                return emit({"ok": True, "action": "fill", "url": page.url})
-            if command == "select":
-                page.get_by_label(args.label).first.select_option(label=args.value)
-                audit(profile, {"action": "select", "target": args.label, "url": page.url})
-                return emit({"ok": True, "action": "select", "url": page.url})
-            if command == "press":
-                page.keyboard.press(args.key)
-                audit(profile, {"action": "press", "target": args.key, "url": page.url})
-                return emit({"ok": True, "action": "press", "url": page.url})
             return fail("UNKNOWN_COMMAND", command)
         except PlaywrightError as exc:
             return fail("ACTION_FAILED", str(exc).splitlines()[0][:200])
@@ -373,7 +359,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--profile", default=str(DEFAULT_PROFILE))
     parser.add_argument("--browser")
     parser.add_argument("--headless", action="store_true")
-    parser.add_argument("--no-sandbox", action="store_true")
     parser.add_argument("--timeout", type=int, default=15000)
     args = parser.parse_args(argv)
     if args.command in {"fill", "select"}:

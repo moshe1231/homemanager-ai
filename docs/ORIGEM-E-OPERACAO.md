@@ -4,7 +4,11 @@
 
 A comparação é estática. Os nomes abaixo identificam código ou procedimentos, não resultados de execução. Para o piloto, gravação, releitura e obtenção de backup são **atestados históricos do mantenedor**, não observações independentes desta revisão. A [matriz de paridade](PARIDADE-FUNCIONAL.md) distingue esses graus de prova; sua coluna de simulador refere-se a uma revisão anterior ao PR3. Um índice de skills demonstra descoberta, não que um agente realizou a tarefa em campo.
 
-## Componentes: origem, limite e alternativa
+## Limite atual da v0.1.0
+
+O MIT foi autorizado para código próprio redistribuível. O driver agora exige sandbox Chromium, não oferece desativação e recusa todas as mutações, mesmo com `--allow-write`. O flag antigo não era aprovação humana. Com sessão e agente sob o mesmo usuário não se garante aprovação independente; não se criou outro backend para contornar a restrição de escopo. Só o integrador edita e salva na UI oficial. Não equivale à operação da skill original. Programação e personalização em HomeManager real ainda não validadas.
+
+## Componentes históricos: origem, limite e alternativa
 
 | Componente e procedência | Função e limite técnico | Alternativa e limite de autorização no PR3 |
 |---|---|---|

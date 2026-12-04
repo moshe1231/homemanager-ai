@@ -380,7 +380,7 @@ def browser_setup(dest):
         return (
             "browser setup incomplete: "
             + (check.stdout or check.stderr).strip()[:160]
-            + " (if this host blocks user namespaces, retry with HOMEMANAGER_AI_NO_SANDBOX=1)"
+            + " (browser sandbox is required; no isolation setting was changed)"
         )
     except (OSError, subprocess.SubprocessError) as exc:
         return f"browser setup incomplete: {exc}"
@@ -398,6 +398,8 @@ def run(action, agent, ref):
         if action == "uninstall" and current is not None:
             require(current["ref"] == ref, "installed revision differs from --ref")
         if current == receipt:
+            if action == "install":
+                return f"unchanged: {dest}\n{browser_setup(dest)}"
             return f"unchanged: {dest}"
         if current and receipt:
             require(current["ref"] != ref, "content changed at the same revision")

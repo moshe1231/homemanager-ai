@@ -108,6 +108,21 @@ class NativeSkillInstall(unittest.TestCase):
             assert "Traceback" not in proc.stderr
         return proc
 
+    def test_repeat_retries_runtime_setup_without_rewriting_the_skill(self):
+        self.cli()
+        namespace = runpy.run_path(str(SCRIPT))
+        run = namespace["run"]
+        original = self.home / ".agents/skills/homemanager-ai/SKILL.md"
+        before = original.stat().st_mtime_ns
+        from unittest.mock import Mock
+
+        setup = Mock(return_value="browser ready")
+        run.__globals__["browser_setup"] = setup
+        with patch.dict(os.environ, self.env, clear=True):
+            assert "unchanged:" in run("install", "codex", V1)
+        setup.assert_called_once()
+        assert original.stat().st_mtime_ns == before
+
     def test_pinned_install_only_writes_allowlisted_payload_and_receipt(self):
         self.cli()
         dest = self.home / ".agents/skills/homemanager-ai"
