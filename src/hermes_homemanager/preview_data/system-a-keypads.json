@@ -1,0 +1,78 @@
+{
+ "schema": "hhm-synthetic-customization/1",
+ "note": "Personalizacoes sinteticas. Icones genericos; nao reproduz codigos de icones do fabricante.",
+ "keypads": [
+  {
+   "keypad_id": "KP-SALA-1",
+   "model": "6-keys",
+   "physical_order": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "buttons": {
+    "1": "luz",
+    "2": "luz",
+    "3": "dimer",
+    "4": "cortina-abrir",
+    "5": "cortina-fechar",
+    "6": "cena-desligar"
+   }
+  },
+  {
+   "keypad_id": "KP-SALA-2",
+   "model": "6-keys",
+   "physical_order": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "buttons": {
+    "1": "luz",
+    "2": "luz",
+    "3": "vazio",
+    "4": "vazio",
+    "5": "vazio",
+    "6": "vazio"
+   }
+  },
+  {
+   "keypad_id": "KP-SUITE-A",
+   "model": "4-keys",
+   "physical_order": [
+    1,
+    3,
+    2,
+    4
+   ],
+   "buttons": {
+    "1": "luz",
+    "2": "ar",
+    "3": "tv",
+    "4": "desligar-ambiente"
+   }
+  },
+  {
+   "keypad_id": "KP-COZINHA",
+   "model": "4-keys",
+   "physical_order": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "buttons": {
+    "1": "luz",
+    "2": "luz",
+    "3": "luz",
+    "4": "desligar-ambiente"
+   }
+  }
+ ]
+}

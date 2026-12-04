@@ -53,9 +53,13 @@ são inspecionáveis: link simbólico (120000), gitlink (160000), objeto ausente
 mesclada falham fechado com `inspection-error`, sem seguir links nem citar caminho. A contagem é a de objetos lidos;
 "0 item(s) checked" só aparece quando o índice não tem conteúdo a inspecionar (por exemplo, só remoções).
 A enumeração usa plumbing (`git diff-index --cached --ignore-submodules=none` contra HEAD ou contra a árvore vazia
-sem HEAD), imune a `diff.ignoreSubmodules` e a `ignore = all` em `.gitmodules`. Todas as chamadas Git do gate usam
+somente quando `HEAD` aponta diretamente para uma branch local que o Git confirma inexistente), imune a `diff.ignoreSubmodules` e a `ignore = all` em `.gitmodules`. Todas as chamadas Git do gate usam
 `GIT_NO_REPLACE_OBJECTS=1`: `refs/replace` não substitui o que é lido no índice, nos commits ou no histórico.
 Mensagens são inspecionadas integralmente, incluindo linhas iniciadas por # que Git pode persistir com -F/verbatim.
+
+No primeiro commit, o gate de desenvolvimento precisa de `git show-ref --exists` (Git 2.43+) para confirmar que
+a branch ainda não existe. Sem essa opção, a inspeção para com código 2; não presume que a árvore esteja vazia.
+Essa exigência não se aplica a commits com `HEAD` válido nem à instalação ou ao uso do produto pelo integrador.
 
 AGENTS.md histórico não é exportado: atualização protegida pendente. Nenhum arquivo alternativo de instruções
 foi criado para contornar a proteção. As regras normativas de segurança estão nas ADRs e nos controles qualificados.
@@ -103,7 +107,9 @@ não editável em `site-packages`. `CI_REQUIRE_CLEAN_HEAD=1` exige uma revisão 
 O pip-audit envia ao serviço público só os nomes e as versões dos pacotes do lockfile. Nenhum conteúdo do projeto
 sai da máquina. "Sem achados novos" no histórico **não** significa que o histórico está apto à publicação (BL-804).
 
-O workflow `.github/workflows/ci.yml` espelha esses passos, mas **não é executado**: não existe remoto autorizado.
+Desde o CP22 o workflow aceita PRs e execução manual, usa o SHA exato da fonte, runner hospedado sem segredos corporativos e não envia artefatos. Para cada PR, conferir a base e comparar `headRefOid` com o SHA da execução verde. Em PRs empilhados, o check adicional `integration` exercita o resultado proposto da mesclagem, sem realizar merge. Revalidar após mudança de base; na decisão humana, conferir também o HEAD atual da base (uma base que avançou pode exigir novo run). Sem obrigatoriedade no servidor, isso é um procedimento humano, não garantia contra bypass.
+
+No checkout do mantenedor, instalar o hook versionado `scripts/git-hooks/pre-push` em `.git/hooks/pre-push` (link relativo, sem sobrescrever hook existente). Fixar o destino validado com `git config --local homemanager.privateRepository DONO/REPO` (substituir pelo repositório privado autorizado, não inferir de um push). O hook exige `gh` no PATH e lê somente metadados do repositório. Sem confirmação positiva de privado não há push. Não instalar hooks Git nem `gh` como requisito do produto. Antes de enviar, executar scanner da árvore/histórico e Gitleaks, revisar conteúdo e abrir PR; não usar `--no-verify`, push em main, force-push ou aprovação humana simulada. Sem CODEOWNERS fictício. Sem merge automático.
 
 ## 6. Contrato com o Hermes (BL-105/BL-106)
 

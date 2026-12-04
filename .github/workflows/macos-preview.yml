@@ -1,0 +1,97 @@
+name: macOS preview ACL
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/macos-preview.yml'
+      - 'scripts/install_preview.py'
+      - 'scripts/install_skill.py'
+      - 'distribution/skill-manifest.json'
+      - 'tests/test_native*.py'
+      - 'tests/test_hm_browser.py'
+      - 'tests/test_preview_install*.py'
+      - 'requirements/dev-py312.lock'
+      - 'skills/homemanager-ai/**'
+      - 'src/hermes_homemanager/**'
+      - 'pyproject.toml'
+      - 'README.md'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  darwin-acl:
+    if: github.event.repository.private
+    runs-on: macos-15  # Standard GitHub-hosted arm64 VM; not a larger or self-hosted runner.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955  # v4.3.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: '3.12'
+          architecture: arm64
+      - name: Personal skill installation in disposable homes (no network or agent accounts)
+        run: python3 -IB tests/test_native_skill_install.py
+      - name: Sandboxed Chromium and in-browser confirmation (synthetic page, no portal or account)
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab=$(mktemp -d /private/tmp/hm-browser.XXXXXXXX)
+          python3 -IB -m venv "$lab/venv"
+          "$lab/venv/bin/python" -m pip install -q --disable-pip-version-check playwright==1.65.2
+          "$lab/venv/bin/python" -m playwright install chromium
+          HM_REAL_BROWSER=1 HOMEMANAGER_AI_HOME="$lab/home" "$lab/venv/bin/python" -B tests/test_hm_browser.py -v
+      - name: Native ACL preflight and local-wheel installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(uname -s)" = Darwin && test "$(uname -m)" = arm64 || exit 1
+          test "$(id -u)" != 0
+          sw_vers
+          py=$(command -v python3)
+          "$py" -IB -c 'import platform, sys; assert platform.machine() == "arm64" and sys.version_info[:2] == (3, 12)'
+          repo=$(pwd -P)
+          # Physical path: /tmp is a symlink on Darwin. The whole VM is discarded.
+          lab=$(mktemp -d /private/tmp/hm-preview.XXXXXXXX)
+          mkdir "$lab/home" "$lab/tmp" "$lab/wheels" "$lab/protected" "$lab/refused"
+          clean() { env -i PATH=/usr/bin:/bin HOME="$lab/home" TMPDIR="$lab/tmp" LC_ALL=C PIP_CONFIG_FILE=/dev/null PIP_NO_INPUT=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 "$@"; }
+          installer() { clean "$py" -IB "$repo/scripts/install_preview.py" "$@"; }
+
+          # Provision wheels for this exact ABI; the installer then uses only these local bytes.
+          installer requirements > "$lab/pins.txt"
+          clean "$py" -IB -m venv "$lab/fetch"
+          clean "$lab/fetch/bin/python" -IB -m pip download --index-url https://pypi.org/simple \
+            --require-hashes --only-binary=:all: --no-deps -r "$lab/pins.txt" -d "$lab/wheels"
+
+          # Set ACLs only on two new directories *inside* this user's private scratch.
+          /bin/chmod +a 'group:everyone deny delete' "$lab/protected"
+          /bin/chmod +a 'group:everyone allow add_file' "$lab/refused"
+          /bin/ls -lde "$lab/protected" | grep -Fx ' 0: group:everyone deny delete'
+          bad="$lab/refused/install"
+          if installer install --apply --wheelhouse "$lab/wheels" --prefix "$bad" 2>"$lab/refusal"; then
+            printf '%s\n' 'Installer accepted an allow ACL' >&2; exit 1
+          fi
+          grep -Fx "Refused: directory with untrusted ACL: $lab/refused" "$lab/refusal"
+          test ! -e "$bad" && test ! -L "$bad" || exit 1
+
+          p="$lab/protected/install"
+          options=(--prefix "$p" --wheelhouse "$lab/wheels" --agent codex --agent claude --agent hermes)
+          installer install "${options[@]}" --dry-run
+          test ! -e "$p" && test ! -L "$p" || exit 1
+          installer install "${options[@]}" --apply
+          for adapter in workspace/.agents workspace/.claude hermes-home; do
+            cmp "$repo/skills/homemanager-ai/SKILL.md" "$p/$adapter/skills/homemanager-ai/SKILL.md"
+          done
+          for cmd in doctor report; do
+            clean "$p/current/bin/homemanager-ai" "$cmd" --json | \
+              clean "$py" -IB -c 'import json,sys; d=json.load(sys.stdin); assert d["ok"] is True and d["physical_effects"] == 0'
+          done
+          installer update "${options[@]}" --apply | grep -Fx 'No changes.'
+          installer uninstall --prefix "$p" --apply
+          test ! -L "$p/current"
+          /bin/ls -lde "$lab/protected" | grep -Fx ' 0: group:everyone deny delete'

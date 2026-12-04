@@ -168,6 +168,34 @@ def index_blob(root: Path, mode: str, sha: str) -> bytes:
     return git(root, "cat-file", "blob", sha)
 
 
+class RefExistenceCheckUnsupported(ValueError):
+    """Git cannot distinguish an absent initial branch from a ref lookup failure."""
+
+
+def staged_base(root: Path) -> str:
+    """Use the empty tree only when Git proves that HEAD names an absent branch."""
+    try:
+        return git(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}").decode("ascii").strip()
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode != 1:
+            raise
+    # Do not recurse through symbolic refs or inspect loose refs ourselves: packed refs
+    # and repositories using a different ref backend must get the same decision.
+    ref = os.fsdecode(git(root, "symbolic-ref", "--no-recurse", "HEAD").removesuffix(b"\n"))
+    if not ref.startswith("refs/heads/"):
+        raise ValueError("invalid initial branch")
+    git(root, "check-ref-format", ref)
+    try:
+        git(root, "show-ref", "--exists", ref)
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode == 129:  # unsupported option, not an absent ref
+            raise RefExistenceCheckUnsupported from None
+        if exc.returncode != 2:  # only 2 means not found
+            raise
+        return git(root, "hash-object", "-t", "tree", "--stdin", stdin=b"").decode("ascii").strip()
+    raise ValueError("existing HEAD does not resolve to a commit")
+
+
 def staged_candidates(root: Path) -> list[tuple[str, str, str]]:
     """Every staged change, as (path, mode, object id) to inspect; nothing is filtered silently.
 
@@ -176,17 +204,7 @@ def staged_candidates(root: Path) -> list[tuple[str, str, str]]:
     (`diff-index`) is used so porcelain settings such as `diff.ignoreSubmodules` or a
     `.gitmodules` `ignore = all` cannot drop entries; submodules are never ignored.
     """
-    head = subprocess.run(
-        ["git", "rev-parse", "--verify", "-q", "HEAD^{commit}"],
-        cwd=root,
-        env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1"},
-        capture_output=True,
-        check=False,
-    )
-    if head.returncode == 0:
-        base = head.stdout.decode("ascii").strip()
-    else:  # unborn branch: compare against the empty tree of this repository's object format
-        base = git(root, "hash-object", "-t", "tree", "--stdin", stdin=b"").decode("ascii").strip()
+    base = staged_base(root)
     raw = git(
         root, "diff-index", "--cached", "--raw", "-z", "--no-renames", "--no-abbrev", "--ignore-submodules=none", base
     )
@@ -441,9 +459,12 @@ def main() -> int:
         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
         gate = Gate(root)
         return inspect_candidates(root, gate, args)
-    except (OSError, subprocess.SubprocessError, ValueError, re.error):
+    except (OSError, subprocess.SubprocessError, ValueError, re.error) as exc:
         checked = gate.checked if gate else 0
-        print(f"SANITIZATION FAILED: inspection-error; {checked} item(s) checked", file=sys.stderr)
+        hint = ""
+        if isinstance(exc, RefExistenceCheckUnsupported):
+            hint = "; first-commit check requires Git 2.43+ (show-ref --exists)"
+        print(f"SANITIZATION FAILED: inspection-error; {checked} item(s) checked{hint}", file=sys.stderr)
         return 2
 
 

@@ -1,0 +1,179 @@
+#!/bin/bash
+# Local operator entry point. The installer owns all filesystem transitions.
+set -eo pipefail
+
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+
+# Run only from the delivered checkout, not a relative script in the operator's cwd.
+base=${BASH_SOURCE[0]%/*}
+[[ $base != "${BASH_SOURCE[0]}" ]] || base=.
+repo=$(CDPATH= cd -- "$base" && pwd -P)
+installer=$repo/scripts/install_preview.py
+[[ -f $installer ]] || fail 'Falta o instalador. Extraia a cópia completa do projeto.'
+
+usage() {
+    printf '%s\n' 'HomeManager AI — assistente local do SIMULADOR' \
+        './homemanager                       menu de uma tarefa no terminal' \
+        './homemanager install | update       preparar instalação ou atualização' \
+        './homemanager doctor | demo          conferir instalação ou ver o primeiro relatório' \
+        './homemanager agent codex|claude|hermes   instruções, sem abrir o cliente' \
+        './homemanager recover | uninstall    recuperar publicação ou remover o núcleo' \
+        'Destino: --prefix /pasta/particular/nova (padrão: $HOME/homemanager-preview).' \
+        'Install/update: --agent standalone|codex|claude|hermes (repetível); --wheelhouse /pasta/offline.' \
+        'Alterações: --dry-run só mostra a prévia; --apply confirma a operação local.'
+}
+case ${1:-} in -h|--help|help) usage; exit 0;; esac
+[[ $EUID != 0 ]] || fail 'Abra o terminal com sua conta normal, sem root ou sudo.'
+case $OSTYPE in linux*|darwin*) ;; *) fail 'Use Linux ou um Mac de teste. Windows nativo não é suportado.';; esac
+
+# The base interpreter, like the source checkout, must be trusted by the operator.
+find_python() {
+    local name exe names=(python3.12 python3.14 python3)
+    if [[ -n ${HOMEMANAGER_PYTHON:-} ]]; then
+        [[ $HOMEMANAGER_PYTHON == /* ]] || return 1
+        names=("$HOMEMANAGER_PYTHON")
+    fi
+    for name in "${names[@]}"; do
+        exe=$(type -P "$name") || continue
+        [[ $exe == /* ]] || continue
+        if "$exe" -IB -c 'import ensurepip, sys, venv; sys.exit(not (sys.implementation.name == "cpython" and sys.version_info[:2] in ((3,12),(3,14))))' 2>/dev/null; then
+            printf '%s\n' "$exe"; return 0
+        fi
+    done
+    return 1
+}
+py=$(find_python) || fail 'É necessário CPython 3.12 ou 3.14 com venv e ensurepip no PATH. Peça ajuda ao suporte; não use sudo.'
+backend() { "$py" -IB "$installer" "$@"; }
+
+prefix=${HOME:?}/homemanager-preview
+mode=; wheelhouse=; client=; agents=()
+action=menu
+if (($#)) && [[ $1 != -* ]]; then action=$1; shift; fi
+if [[ $action == agent && $# != 0 && $1 != -* ]]; then client=$1; shift; fi
+while (($#)); do
+    case $1 in
+        --prefix|--wheelhouse)
+            [[ ${2:-} == /* && $2 != *[[:cntrl:]]* ]] || fail "$1 requer um caminho absoluto."
+            if [[ $1 == --prefix ]]; then prefix=$2; else wheelhouse=$2; fi
+            shift 2;;
+        --agent) case ${2:-} in
+            standalone|codex|claude|hermes) agents+=(--agent "$2"); shift 2;;
+            *) fail 'Cliente desconhecido: escolha standalone, codex, claude ou hermes.';; esac;;
+        --dry-run|--apply) [[ -z $mode ]] || fail 'Escolha um único modo de confirmação.'; mode=$1; shift;;
+        *) fail 'Opção não reconhecida. Consulte ./homemanager --help.';;
+    esac
+done
+
+pick_client() {
+    local detected name label state reply
+    detected=$(backend detect)
+    printf '1 Sem agente (standalone)\n'
+    for name in codex claude hermes; do
+        case $name in codex) label='2 Codex CLI';; claude) label='3 Claude Code';; hermes) label='4 Hermes';; esac
+        state='não encontrado'; if [[ $detected == *"$name: detected"* ]]; then state='encontrado'; fi
+        printf '%s — %s no PATH\n' "$label" "$state"
+    done
+    if [[ $action == agent ]]; then
+        printf 'Qual cliente quer usar? '; IFS= read -r reply || exit 0
+    else
+        printf '5 Todos os três clientes. Enter: sem agente na primeira instalação; manter seleção na atualização.\nEscolha: '
+        IFS= read -r reply || exit 0
+        case $reply in '') return;; 5) agents=(--agent codex --agent claude --agent hermes); return;; esac
+    fi
+    case $reply in 1) client=standalone;; 2) client=codex;; 3) client=claude;; 4) client=hermes;; *) fail 'Escolha inválida; nada foi alterado.';; esac
+    if [[ $action == agent ]]; then
+        if [[ $client == standalone ]]; then action=demo; fi
+    else
+        agents=(--agent "$client")
+    fi
+}
+
+if [[ $action == menu ]]; then
+    [[ $mode != --apply ]] || fail '--apply requer uma operação explícita.'
+    if [[ ! -t 0 ]]; then usage; exit 0; fi
+    printf '%s\n' 'HomeManager AI — projeto de exemplo, sem conexão a uma residência.' \
+        '1 Instalar   2 Ver demonstração   3 Usar com meu agente' \
+        '4 Atualizar ou trocar clientes   5 Desinstalar   6 Recuperar   7 Diagnóstico   0 Sair'
+    printf 'Escolha: '; IFS= read -r choice || exit 0
+    case $choice in
+        1) action=install;; 2) action=demo;; 3) action=agent;; 4) action=update;;
+        5) action=uninstall;; 6) action=recover;; 7) action=doctor;; 0|'') exit 0;;
+        *) fail 'Escolha inválida; nada foi alterado.';;
+    esac
+    if [[ $action == install || $action == update ]] && ((${#agents[@]} == 0)); then pick_client; fi
+fi
+if [[ $action == agent && -z $client && -t 0 ]]; then pick_client; fi
+
+hint() {
+    local args=("$repo/homemanager" "$@")
+    if [[ $prefix != "$HOME/homemanager-preview" ]]; then args+=(--prefix "$prefix"); fi
+    printf '  '; printf '%q ' "${args[@]}"; printf '\n'
+}
+verified_install() {
+    # An arbitrary current/bin in an unmanaged prefix is not evidence of installation.
+    # update --dry-run requires a stable receipt and verifies the release and links without writing.
+    backend update --prefix "$prefix" --dry-run >/dev/null || fail \
+        'Instalação não confirmada. Na primeira vez escolha instalar; para publicação interrompida, recuperar. Não apague a pasta.'
+}
+cli=$prefix/current/bin/homemanager-ai
+
+agent_guide() {
+    local dir var config adapter found
+    case $client in
+        codex) dir=$prefix/workspace; adapter=$dir/.agents; var=CODEX_HOME; config=$prefix/codex-home;;
+        claude) dir=$prefix/workspace; adapter=$dir/.claude; var=CLAUDE_CONFIG_DIR; config=$prefix/claude-config;;
+        hermes) dir=$prefix/hermes-home; adapter=$dir; var=HERMES_HOME; config=$dir;;
+        *) fail 'Escolha ./homemanager agent codex, claude ou hermes. Para usar sem agente: ./homemanager demo.';;
+    esac
+    verified_install
+    [[ $adapter/skills/homemanager-ai/SKILL.md -ef $prefix/current/skills/homemanager-ai/SKILL.md ]] || {
+        printf 'Adaptador %s não selecionado. Indique todos os clientes que quer manter em update. Exemplo para usar só este:\n' "$client" >&2
+        hint update --agent "$client" >&2; exit 1
+    }
+    found=$(backend detect)
+    [[ $found == *"$client: detected"* ]] || fail "$client não encontrado no PATH. O adaptador está pronto; use a demonstração sem agente ou peça o cliente ao suporte."
+    printf '%s\n' 'Cliente encontrado; não foi iniciado. Somente em conta de teste sem perfis ou credenciais de produção, use no Bash:'
+    printf '(cd -- %q && PATH=%q:"$PATH" %s=%q %s)\n' "$dir" "$prefix/current/bin" "$var" "$config" "$client"
+    printf '%s\n' 'Peça: «Mostre o inventário e o plano de system-a; não aplique nada». Um workspace separado não é uma sandbox.'
+}
+
+case $action in
+    install|update) ;;
+    *) [[ -z $wheelhouse && ${#agents[@]} == 0 ]] || fail '--wheelhouse e --agent são só para install/update.';;
+esac
+case $action in
+    doctor|demo|agent)
+        [[ -z $mode ]] || fail 'Esta consulta não aceita confirmação.'
+        if [[ $action == agent ]]; then agent_guide; exit; fi
+        verified_install
+        if [[ $action == doctor ]]; then exec "$cli" doctor; fi
+        for task in inventory analyze plan diff hash; do "$cli" "$task"; done
+        "$cli" export | "$cli" validate --plan -
+        exec "$cli" report;;
+    install|update|uninstall|recover) ;;
+    *) usage; exit 2;;
+esac
+
+options=(--prefix "$prefix" "${agents[@]}")
+if [[ -n $wheelhouse ]]; then options+=(--wheelhouse "$wheelhouse"); fi
+printf 'Prévia: %s em %s\n' "$action" "$prefix"
+backend "$action" "${options[@]}" --dry-run || fail 'O instalador recusou a prévia. Preserve a pasta e confira a mensagem acima.'
+if [[ $mode != --apply ]]; then
+    if [[ -z $mode && -t 0 ]]; then
+        printf 'Confirma esta operação LOCAL (não é um plano residencial)? Digite sim ou Enter para cancelar: '
+        IFS= read -r answer && [[ $answer == sim ]] || { printf 'Cancelado.\n'; exit 0; }
+    else
+        printf '%s\n' 'Prévia apenas. Para confirmar, repita com --apply no lugar de --dry-run.'; exit 0
+    fi
+fi
+backend "$action" "${options[@]}" --apply || fail 'Operação não concluída. Preserve a pasta; consulte a recuperação no guia de instalação.'
+if [[ $action == install || $action == update ]]; then
+    verified_install
+    "$cli" doctor
+    printf 'Próximo passo — ver o projeto de exemplo:\n'; hint demo
+    for ((i=1; i<${#agents[@]}; i+=2)); do
+        if [[ ${agents[i]} != standalone ]]; then hint agent "${agents[i]}"; fi
+    done
+else
+    printf 'Operação local concluída. Seus arquivos de trabalho são preservados.\n'
+fi

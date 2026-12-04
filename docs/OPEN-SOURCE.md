@@ -1,6 +1,6 @@
 # Distribuição e separação de evidências
 
-Esta árvore foi preparada para futuro repositório privado, sem autorização de primeiro push.
+Antes do CP20, a exportação não tinha autorização para push. O primeiro push privado foi autorizado e verificado no CP20; o mesmo repositório foi renomeado no CP21, sem novo envio.
 Preparação não concede licença nem autoriza publicar como open source. Apache-2.0 é candidata;
 BL-112, LEGAL-01, LAB-01 e os gates futuros permanecem abertos conforme o roadmap.
 Não há adaptador real, interface interna do fabricante, dados de clientes ou código de

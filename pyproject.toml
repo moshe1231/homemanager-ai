@@ -4,12 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hermes-homemanager"
-version = "0.0.1.dev0"
+version = "0.1.0"
 description = "Secure Hermes Agent integration for Home Manager automation systems (pre-release, not for production use)."
 readme = "README.md"
 requires-python = ">=3.11"
-# License intentionally not declared yet: ADR-0012 is still a proposal (BL-003 / BL-112).
-authors = [{ name = "hermes-homemanager contributors" }]
+license = "MIT"
+license-files = ["LICENSE.md"]
+authors = [{ name = "HomeManager AI contributors" }]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Private :: Do Not Upload",
@@ -23,6 +24,9 @@ classifiers = [
 dependencies = [
     "pydantic>=2.8,<3",
 ]
+
+[project.scripts]
+homemanager-ai = "hermes_homemanager.cli:main"
 
 [project.optional-dependencies]
 dev = [
@@ -56,9 +60,10 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "A", "C4", "SIM", "RUF", "P
 ignore = ["PLR2004", "PLR0913", "S101", "PLR0911", "PLR0912"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S", "PLR", "PLC0415", "PT018", "PT006", "PT007", "SLF001", "B023", "PLW0108"]
+"tests/**" = ["S", "PLR", "PLC0415", "PT018", "PT006", "PT007", "SLF001", "B023", "PLW0108", "PT009"]
 "spikes/**" = ["S", "PLR", "PLC0415", "BLE001"]
 "scripts/**" = ["S603", "S607", "PLR", "BLE001", "C901", "PLC0415"]
+"skills/homemanager-ai/scripts/*" = ["S", "PLR", "PLC0415", "SIM105", "UP031", "E501"]
 
 [tool.mypy]
 strict = true

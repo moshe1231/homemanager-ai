@@ -6,6 +6,8 @@
 Status: arquitetura aprovada no Gate A; ADR-0014 aceita na SP01-R1. O desenho do broker abaixo continua planejado
 para SP02, não implantado. Gate B aprovado; SP01 encerrada; SP02 não autorizada. Decisões detalhadas em `docs/adr/`.
 
+O desenho abaixo é a baseline do Gate A, com a aprovação fora do chat determinada pela ADR-0014. A [ADR-0015 aceita](adr/0015-nucleo-compartilhado-local-first.md) abre uma exceção estritamente sintética, sem escrita, para a CLI em processo; não abre acesso direto a credenciais, sessões ou sistemas reais.
+
 ## 1. Princípios
 
 1. **O modelo de IA não é um componente de segurança.** Ele propõe; o código decide. Toda regra que protege sistema,
