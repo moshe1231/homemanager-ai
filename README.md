@@ -11,19 +11,19 @@ No computador em que o agente roda, use `sh`, Bash ou zsh com `python3` (3.9+), 
 ### Codex CLI
 
 ```sh
-(set -eu; r=d2cd18952e0ca3df8178cf13705e71e28322b925; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
+(set -eu; r=1e17fcc7daa7e4e75e787a2439835d31924411a2; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install codex --ref "$r")
 ```
 
 ### Claude Code
 
 ```sh
-(set -eu; r=d2cd18952e0ca3df8178cf13705e71e28322b925; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
+(set -eu; r=1e17fcc7daa7e4e75e787a2439835d31924411a2; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install claude --ref "$r")
 ```
 
 ### Hermes Agent
 
 ```sh
-(set -eu; r=d2cd18952e0ca3df8178cf13705e71e28322b925; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
+(set -eu; r=1e17fcc7daa7e4e75e787a2439835d31924411a2; f=$(mktemp); trap 'rm -f "$f"' EXIT; gh api --hostname github.com "repositories/1473915240/contents/scripts/install_skill.py?ref=$r" | python3 -c 'import base64,json,sys;sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)["content"]))' >"$f"; printf '%s  %s\n' 9a57ecca6206ac9cc02a351bff4f90f6e0ae8c95cc7b58c9e3ffa2f9cda22807 "$f" | shasum -a 256 -c -; python3 -ISB "$f" install hermes --ref "$r")
 ```
 
 ## Primeiro uso
